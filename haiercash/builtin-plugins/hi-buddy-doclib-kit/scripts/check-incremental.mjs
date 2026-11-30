@@ -13,11 +13,13 @@
  * Runs the production modules against a temporary corpus; no harness needed.
  */
 import assert from 'node:assert/strict'
+import { writeFileSync } from 'node:fs'
 import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { buildRuntimeView } from '../index/aggregate.js'
-import { absOfPathKey, comparablePath } from '../shared/pathKey.js'
+import { createRefreshLoop } from '../index/refresh-loop.js'
+import { absOfPathKey, comparablePath, pathKeyOf } from '../shared/pathKey.js'
 import { resolveDocumentRef } from '../index/lookup.js'
 import { createIndexStore, migrateLegacyIndex } from '../store/index-store.js'
 import { indexCorpus, openLibrary, prepareSearch } from './lib/library.mjs'
@@ -31,6 +33,32 @@ async function check(name, run) {
   } catch (error) {
     results.push({ name, ok: false })
     console.log(`✗ ${name}\n  ${error?.message || error}`)
+  }
+}
+
+/** Deterministic timer seam: tests decide when a scheduled check fires. */
+function fakeTimers() {
+  let nextId = 0
+  const queue = new Map()
+  return {
+    setTimeout(fn, ms) {
+      const id = ++nextId
+      queue.set(id, { fn, ms })
+      return id
+    },
+    clearTimeout(id) {
+      queue.delete(id)
+    },
+    delays() {
+      return [...queue.values()].map((timer) => timer.ms)
+    },
+    take() {
+      const first = queue.entries().next()
+      if (first.done) return null
+      const [, timer] = first.value
+      queue.delete(first.value[0])
+      return timer
+    },
   }
 }
 
@@ -300,6 +328,246 @@ async function main() {
     const { index } = await library.build({ sessionSource: null })
     const guide = Object.values(index.docs).find((doc) => doc.name === 'guide.md')
     assert.deepEqual(guide.refs, ['deploy.sh'], `unexpected refs ${JSON.stringify(guide.refs)}`)
+  })
+
+  await check('刷新无变化时不重读、不报告变更', async () => {
+    let reads = []
+    const library = openLibrary({
+      root,
+      indexPath,
+      contextPath,
+      onReadText: (abs) => reads.push(comparablePath(abs)),
+    })
+    const first = await library.build({ sessionSource: null })
+    reads = []
+    const refreshed = await library.build({ sessionSource: null, previous: first.index, reuseSessions: true })
+    assert.deepEqual(refreshed.stats.changed, [], 'unchanged corpus reports no changed documents')
+    assert.equal(refreshed.stats.added.length, 0)
+    assert.equal(refreshed.stats.removed.length, 0)
+    assert.equal(refreshed.stats.reread, 0, 'nothing is re-read')
+    assert.deepEqual(reads, [], 'no file is opened')
+  })
+
+  await check('刷新只重读改动的文件', async () => {
+    let reads = []
+    const library = openLibrary({
+      root,
+      indexPath,
+      contextPath,
+      onReadText: (abs) => reads.push(comparablePath(abs)),
+    })
+    const first = await library.build({ sessionSource: null })
+    await fs.writeFile(path.join(root, 'sub/b.md'), '# Beta\n\n改写后的 beta-token v2。\n', 'utf8')
+    reads = []
+    const refreshed = await library.build({ sessionSource: null, previous: first.index, reuseSessions: true })
+    assert.deepEqual(reads, [comparablePath(path.join(root, 'sub/b.md'))], 'only the changed file is read')
+    assert.deepEqual(refreshed.stats.changed, ['folder:sub/b.md'])
+  })
+
+  await check('刷新移除已删除的文件', async () => {
+    const delRoot = await makeRoot({ 'keep.md': 'keep token\n', 'gone.md': 'gone token\n' })
+    const library = openLibrary({
+      root: delRoot,
+      indexPath: path.join(delRoot, '.doclib-index.json'),
+      contextPath: path.join(delRoot, '.doclib', 'context.jsonl'),
+    })
+    const first = await library.build({ sessionSource: null })
+    await fs.rm(path.join(delRoot, 'gone.md'))
+    const refreshed = await library.build({ sessionSource: null, previous: first.index, reuseSessions: true })
+    assert.deepEqual(refreshed.stats.removed, ['folder:gone.md'])
+    assert.equal(refreshed.index.docs['folder:gone.md'], undefined)
+    assert.ok(refreshed.index.docs['folder:keep.md'], 'the surviving document is still indexed')
+  })
+
+  await check('刷新保留仅由会话产生的文档', async () => {
+    const sessionRoot = await makeRoot({ 'inside.md': '# inside\n\nshared token\n' })
+    const outsideDir = await fs.mkdtemp(path.join(os.tmpdir(), 'doclib-outside-'))
+    const outsidePath = path.join(outsideDir, 'outside.md')
+    await fs.writeFile(outsidePath, '# outside\n\n会话产物 session-token\n', 'utf8')
+    const outsideKey = pathKeyOf({ kind: 'generated', absPath: outsidePath })
+
+    const library = openLibrary({
+      root: sessionRoot,
+      indexPath: path.join(sessionRoot, '.doclib-index.json'),
+      contextPath: path.join(sessionRoot, '.doclib', 'context.jsonl'),
+    })
+    const sessionSource = {
+      async collect() {
+        return {
+          mode: 'sessions',
+          truncated: false,
+          workspaces: [{ id: 'w1', title: '工作区', path: sessionRoot }],
+          sessions: [{
+            id: 's1', title: '会话', createdAt: 1, updatedAt: 5, live: false, error: null, workspaceId: 'w1',
+          }],
+          docs: [
+            {
+              pathKey: 'wb:w1/inside.md',
+              abs: path.join(sessionRoot, 'inside.md'),
+              rel: 'inside.md',
+              name: 'inside.md',
+              ext: '.md',
+              typeClass: 'doc',
+              kind: 'generated',
+              sessionId: 's1',
+              updatedAt: 5,
+            },
+            {
+              pathKey: outsideKey,
+              abs: outsidePath,
+              rel: '',
+              name: 'outside.md',
+              ext: '.md',
+              typeClass: 'doc',
+              kind: 'generated',
+              sessionId: 's1',
+              updatedAt: 5,
+            },
+          ],
+        }
+      },
+    }
+
+    const first = await library.build({ sessionSource })
+    assert.ok(first.index.docs[outsideKey], 'the session-only document is indexed')
+
+    const refreshed = await library.build({ sessionSource: null, previous: first.index, reuseSessions: true })
+    assert.ok(refreshed.index.docs[outsideKey], 'a refresh keeps documents only a session knows about')
+    assert.ok(refreshed.index.docs['wb:w1/inside.md'], 'workspace documents survive too')
+    assert.deepEqual(refreshed.stats.changed, [], 'nothing changed')
+  })
+
+  await check('读取途中变大的文件只留元数据', async () => {
+    const growRoot = await makeRoot({ 'grow.md': '# small\n' })
+    let grown = false
+    const library = openLibrary({
+      root: growRoot,
+      indexPath: path.join(growRoot, '.doclib-index.json'),
+      contextPath: path.join(growRoot, '.doclib', 'context.jsonl'),
+      onReadText: (abs) => {
+        if (grown || !abs.endsWith('grow.md')) return
+        grown = true
+        writeFileSync(abs, `# big\n${'x'.repeat(400 * 1024)}`)
+      },
+    })
+    const { index, stats } = await library.build({ sessionSource: null })
+    assert.ok(grown, 'the file grew after its stat')
+    const doc = index.docs['folder:grow.md']
+    assert.ok(doc, 'the document is still listed')
+    assert.equal(doc.oversized, true, 'growth past the limit is detected')
+    assert.equal(doc.searchable, false)
+    assert.equal(doc.chunkCount, 0)
+    assert.equal(doc.contentHash, '', 'nothing was chunked or hashed')
+    assert.ok(doc.size > 400 * 1024)
+    assert.equal(stats.shards, 0, 'no shard was written')
+  })
+
+  await check('构建可被中止', async () => {
+    const abortRoot = await makeRoot({ 'a.md': '# A\n\nabort-token\n' })
+    const library = openLibrary({
+      root: abortRoot,
+      indexPath: path.join(abortRoot, '.doclib-index.json'),
+      contextPath: path.join(abortRoot, '.doclib', 'context.jsonl'),
+    })
+    const controller = new AbortController()
+    controller.abort()
+    await assert.rejects(() => library.build({ sessionSource: null, signal: controller.signal }))
+  })
+
+  await check('刷新循环：慢任务自动拉开下一轮间隔', async () => {
+    const timers = fakeTimers()
+    let now = 0
+    const loop = createRefreshLoop({
+      intervalSeconds: 60,
+      timers,
+      now: () => now,
+      tick: async () => {
+        now += 400_000
+        return { changed: false }
+      },
+    })
+    loop.start()
+    assert.deepEqual(timers.delays(), [15000])
+    timers.take().fn()
+    await loop.current()
+    assert.deepEqual(timers.delays(), [600000], 'a slow pass waits at least as long, capped at 10 min')
+    loop.stop()
+  })
+
+  await check('刷新循环：首次提前、失败退避、成功后复位', async () => {
+    const timers = fakeTimers()
+    const calls = []
+    let fail = true
+    const loop = createRefreshLoop({
+      intervalSeconds: 300,
+      deepIntervalSeconds: 1800,
+      timers,
+      logger: { warn() {}, info() {} },
+      tick: async ({ deep }) => {
+        calls.push({ deep })
+        if (fail) throw new Error('boom')
+        return { changed: false, reason: 'unchanged' }
+      },
+    })
+    loop.start()
+    assert.deepEqual(timers.delays(), [15000], 'the first check is early')
+
+    timers.take().fn()
+    await loop.current()
+    assert.ok(loop.stats().lastError, 'the failure is recorded')
+    assert.deepEqual(timers.delays(), [600000], 'a failure doubles the interval')
+
+    fail = false
+    timers.take().fn()
+    await loop.current()
+    assert.equal(loop.stats().lastError, null)
+    assert.deepEqual(timers.delays(), [300000], 'a success restores the cadence')
+
+    loop.stop()
+    assert.deepEqual(timers.delays(), [], 'stop cancels the pending check')
+    assert.equal(calls.length, 2)
+  })
+
+  await check('刷新循环：deep 到期触发会话深扫', async () => {
+    const timers = fakeTimers()
+    let now = 0
+    const seen = []
+    const loop = createRefreshLoop({
+      intervalSeconds: 60,
+      deepIntervalSeconds: 120,
+      timers,
+      now: () => now,
+      tick: async ({ deep }) => {
+        seen.push(deep)
+        return { changed: false }
+      },
+    })
+    loop.start()
+    now = 60_000
+    timers.take().fn()
+    await loop.current()
+    now = 130_000
+    timers.take().fn()
+    await loop.current()
+    assert.deepEqual(seen, [false, true], 'only the due check is deep')
+    loop.stop()
+  })
+
+  await check('刷新循环：单飞不重复执行', async () => {
+    const timers = fakeTimers()
+    let release
+    const gate = new Promise((resolve) => { release = resolve })
+    const loop = createRefreshLoop({
+      intervalSeconds: 60,
+      timers,
+      tick: () => gate.then(() => ({ changed: true })),
+    })
+    loop.start()
+    assert.equal(loop.kick(), true, 'the first kick starts a check')
+    assert.equal(loop.kick(), false, 'a running check is not duplicated')
+    release()
+    await loop.current()
+    loop.stop()
   })
 
   const failed = results.filter((entry) => !entry.ok)

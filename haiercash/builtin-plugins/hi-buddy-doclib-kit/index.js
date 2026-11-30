@@ -25,6 +25,7 @@ import { isVisiblyDefault } from './shared/typeClass.js'
 import { buildRuntimeView, treePayload as treePayloadOf } from './index/aggregate.js'
 import { createIndexBuilder } from './index/build-index.js'
 import { installDirtyTracking } from './index/dirty.js'
+import { createRefreshLoop } from './index/refresh-loop.js'
 import { resolveDocumentRef } from './index/lookup.js'
 import { buildPostings } from './search/postings.js'
 import { searchDocuments } from './search/rank.js'
@@ -44,6 +45,12 @@ const DEFAULT_CHUNK_LINES = 24
 const DEFAULT_MAX_SESSIONS = 120
 // 0: freshness comes from write intents and fingerprints, not from a clock.
 const DEFAULT_TTL_SECONDS = 0
+// Background check cadence; 0 disables the loop. The deep pass re-reads session
+// logs, which is the expensive part, so it runs far less often than the probe.
+const DEFAULT_REFRESH_SECONDS = 300
+// One hour: the deep pass re-reads every session log twice, so it is the one
+// periodic cost worth keeping rare. 0 disables it entirely.
+const DEFAULT_DEEP_REFRESH_SECONDS = 3600
 const DEFAULT_TEXT_LIMIT = 400 * 1024
 const DEFAULT_WRITE_TOOLS = ['write', 'edit', 'multi_edit']
 const STORE_DIRECTORY = '.doclib'
@@ -138,6 +145,12 @@ export const Config = (() => {
       ttlSeconds: Schema.number()
         .description('索引多少秒后视为过期并自动重建；0 表示只按写事件与文件指纹失效。')
         .default(DEFAULT_TTL_SECONDS),
+      refreshSeconds: Schema.number()
+        .description('后台自动刷新检查的间隔（秒）；有变化才重建，0 表示关闭。')
+        .default(DEFAULT_REFRESH_SECONDS),
+      deepRefreshSeconds: Schema.number()
+        .description('后台刷新强制重扫会话的最小间隔（秒）；0 表示只在会话集合变化时重扫。')
+        .default(DEFAULT_DEEP_REFRESH_SECONDS),
       writeTools: Schema.array(Schema.string()).description('被视为「生成文档」的工具名。'),
       includeImages: Schema.boolean().description('是否把会话里粘贴的图片也登记为文档。').default(true),
       includeSubagentSessions: Schema.boolean().description('是否包含子代理会话（通常不是用户对话）。').default(false),
@@ -152,6 +165,13 @@ export const Config = (() => {
     return undefined
   }
 })()
+
+/** Combine a caller's cancellation with the plugin lifetime signal. */
+function combinedSignal(primary, lifetime) {
+  if (!primary) return lifetime
+  if (!lifetime) return primary
+  return typeof AbortSignal.any === 'function' ? AbortSignal.any([primary, lifetime]) : primary
+}
 
 export const inject = ['tools', 'fs']
 
@@ -193,6 +213,12 @@ export function apply(ctx, config = {}) {
   const ttlSeconds = Number.isFinite(settings.ttlSeconds) && settings.ttlSeconds >= 0
     ? Math.floor(settings.ttlSeconds)
     : DEFAULT_TTL_SECONDS
+  const refreshSeconds = Number.isFinite(settings.refreshSeconds) && settings.refreshSeconds >= 0
+    ? Math.floor(settings.refreshSeconds)
+    : DEFAULT_REFRESH_SECONDS
+  const deepRefreshSeconds = Number.isFinite(settings.deepRefreshSeconds) && settings.deepRefreshSeconds >= 0
+    ? Math.floor(settings.deepRefreshSeconds)
+    : DEFAULT_DEEP_REFRESH_SECONDS
   const writeTools = Array.isArray(settings.writeTools) && settings.writeTools.length
     ? new Set(settings.writeTools.map((value) => String(value)))
     : new Set(DEFAULT_WRITE_TOOLS)
@@ -229,8 +255,19 @@ export function apply(ctx, config = {}) {
   let searchCache = null
   let repairTimer = null
   let reindexRun = null
-  let loadAttempted = false
+  let loadPromise = null
+  let loadedOnce = false
   let migratedIndex = false
+  let refreshLoop = null
+  let lastCheckedAt = 0
+  let lastChangedAt = 0
+  let lastRefreshReason = ''
+  let lastRefreshDurationMs = 0
+
+  // Bounds work at plugin teardown: a long pass stops at the next document
+  // instead of finishing against a host that is going away.
+  const lifecycle = new AbortController()
+  ctx.effect(() => () => lifecycle.abort())
 
   const indexStore = createIndexStore({
     fs: ctx.fs,
@@ -294,19 +331,58 @@ export function apply(ctx, config = {}) {
     searchCache = null
   }
 
+  /**
+   * Read the persisted index once.
+   *
+   * A failed read is not permanent: the next caller (a tool, the panel, or the
+   * refresh loop) tries again, which is what lets a transiently unreadable
+   * index still be created automatically.
+   */
   async function loadIndex() {
-    if (loadAttempted) return
-    loadAttempted = true
-    try {
-      const loaded = await indexStore.read()
-      if (loaded.index) {
-        index = loaded.index
-        migratedIndex = loaded.migrated
+    if (loadedOnce) return
+    if (loadPromise) return loadPromise
+    const run = (async () => {
+      try {
+        const loaded = await indexStore.read()
+        if (loaded.index) {
+          index = loaded.index
+          migratedIndex = loaded.migrated
+        }
+        loadedOnce = true
+      } catch (error) {
+        logger?.warn?.(`doclib: index load failed: ${String(error)}`)
       }
-    } catch (error) {
-      logger?.warn?.(`doclib: index load failed: ${String(error)}`)
+      refreshRuntime()
+      if (loadedOnce) lastCheckedAt = Date.now()
+    })()
+    loadPromise = run
+    try {
+      await run
+    } finally {
+      if (loadPromise === run) loadPromise = null
     }
-    refreshRuntime()
+  }
+
+  /** The workspace/session tree the panel renders, without document bodies. */
+  function skeletonOf(value) {
+    return JSON.stringify({
+      mode: value?.mode,
+      truncated: Boolean(value?.truncated),
+      workspaces: (value?.workspaces || []).map((workspace) => ({
+        id: workspace.id,
+        title: workspace.title,
+        path: workspace.path,
+        sessions: (workspace.sessions || []).map((session) => ({
+          id: session.id,
+          title: session.title,
+          createdAt: session.createdAt,
+          updatedAt: session.updatedAt,
+          live: session.live,
+          error: session.error,
+          documents: session.documents,
+        })),
+      })),
+    })
   }
 
   function summarize() {
@@ -337,16 +413,36 @@ export function apply(ctx, config = {}) {
       truncated: index.truncated,
       lastIndexedAt: index.generatedAt || null,
       indexVersion: index.version,
+      refreshSeconds,
+      deepRefreshSeconds,
+      lastCheckedAt: lastCheckedAt || null,
+      lastChangedAt: lastChangedAt || null,
+      lastRefreshReason: lastRefreshReason || '',
+      lastRefreshDurationMs: lastRefreshDurationMs || null,
       contextFile: contextPath,
       received: receivedConfig,
     }
   }
 
+  /**
+   * Build the index.
+   *
+   * `mode: 'refresh'` is the background path: it may reuse the previous
+   * session skeleton, and it commits only when a document actually changed.
+   * A committed refresh is what advances `generatedAt` and invalidates the
+   * search cache; a no-op check must not disturb either.
+   */
   async function reindex(options = {}) {
     if (reindexRun) return reindexRun
+    const mode = options.mode === 'refresh' ? 'refresh' : 'full'
+    const startedAt = Date.now()
+    const signal = combinedSignal(options.signal, lifecycle.signal)
     const run = (async () => {
       const { sessionQuery, workspaceRegistry } = services()
-      const sessionSource = sessionQuery
+      const reuseSessions = mode === 'refresh' && options.reuseSessions === true
+      // Reuse also covers a bare host: there the previous index is reused by
+      // the folder source, and the skeleton is simply empty.
+      const sessionSource = sessionQuery && !reuseSessions
         ? createSessionSource({
             sessionQuery,
             workspaceRegistry,
@@ -371,9 +467,29 @@ export function apply(ctx, config = {}) {
         includeFolder: includeLibraryFolder,
         previous: index,
         dirtyPaths: options.dirtyPaths ?? null,
-        signal: options.signal,
+        reuseSessions,
+        signal,
         now: Date.now(),
       })
+
+      // A teardown between the build and the write must not persist a result
+      // the host no longer wants.
+      if (signal.aborted) {
+        const reason = signal.reason
+        throw reason instanceof Error ? reason : new Error('doclib: build aborted')
+      }
+
+      const { changed, added, removed } = result.stats
+      const touched = changed.length > 0 || added.length > 0 || removed.length > 0
+      // A refresh commits only when something observable moved. A deep pass
+      // still re-reads session logs, but an identical result must not churn
+      // the index or invalidate the search cache.
+      if (mode === 'refresh' && !touched && skeletonOf(index) === skeletonOf(result.index)) {
+        lastCheckedAt = Date.now()
+        lastRefreshDurationMs = lastCheckedAt - startedAt
+        lastRefreshReason = 'unchanged'
+        return { ...summarize(), changed: false, reason: lastRefreshReason }
+      }
 
       index = result.index
       migratedIndex = false
@@ -381,8 +497,8 @@ export function apply(ctx, config = {}) {
 
       // Facts, not derivations: a document entering the library is recorded
       // once and never rewritten.
-      if (result.stats.added.length) {
-        await contextStore.appendMany(result.stats.added.map((pathKey) => ({
+      if (added.length) {
+        await contextStore.appendMany(added.map((pathKey) => ({
           type: 'captured',
           pathKey,
           sessionId: index.docs[pathKey]?.sessionIds?.[0] || '',
@@ -392,10 +508,14 @@ export function apply(ctx, config = {}) {
       }
 
       refreshRuntime()
+      lastCheckedAt = Date.now()
+      lastChangedAt = lastCheckedAt
+      lastRefreshDurationMs = lastCheckedAt - startedAt
+      lastRefreshReason = options.reason || (mode === 'refresh' ? 'changed' : 'full')
       logger?.info?.(
-        `doclib: indexed ${Object.keys(index.docs).length} docs (reused ${result.stats.reused}, read ${result.stats.reread}, shards ${result.stats.shards}, ${result.stats.durationMs}ms)`,
+        `doclib: indexed ${Object.keys(index.docs).length} docs (mode ${mode}, reused ${result.stats.reused}, read ${result.stats.reread}, changed ${changed.length + added.length + removed.length}, shards ${result.stats.shards}, ${result.stats.durationMs}ms)`,
       )
-      return summarize()
+      return { ...summarize(), changed: true, reason: lastRefreshReason }
     })()
     reindexRun = run
     try {
@@ -405,11 +525,75 @@ export function apply(ctx, config = {}) {
     }
   }
 
+  /**
+   * The session corpus changed shape since the last build.
+   *
+   * Session headers carry no `updatedAt`, so "new events in an old session" is
+   * invisible here; a new or removed session id is the cheap signal that a
+   * full pass is worth its cost. `live` is deliberately ignored: opening a
+   * session should not re-read every log.
+   */
+  async function sessionSetChanged() {
+    const { sessionQuery } = services()
+    if (!sessionQuery || typeof sessionQuery.listSessions !== 'function') return false
+    let records
+    try {
+      records = await sessionQuery.listSessions()
+    } catch {
+      return false
+    }
+    const eligible = (Array.isArray(records) ? records : [])
+      .filter((record) => record?.header && (includeSubagentSessions || record.header.origin !== 'subagent'))
+      .slice(0, maxSessions)
+    const live = new Set()
+    for (const record of eligible) live.add(String(record.header.id))
+    const known = new Set()
+    for (const workspace of index.workspaces || []) {
+      for (const session of workspace.sessions || []) {
+        if (session.id === 'folder' || session.id === 'flat') continue
+        known.add(String(session.id))
+      }
+    }
+    if (live.size !== known.size) return true
+    for (const id of live) if (!known.has(id)) return true
+    return false
+  }
+
+  /**
+   * One background check: reuse the session skeleton unless the corpus shape
+   * changed or a deep pass is due, then commit only if a document changed.
+   */
+  async function refreshOnce({ deep = false, signal } = {}) {
+    if (!loadedOnce) await loadIndex()
+    if (!index.generatedAt || migratedIndex) {
+      const summary = await reindex({ signal })
+      return { changed: true, reason: 'initial', sessionScan: true, summary }
+    }
+    const sessionsChanged = deep ? false : await sessionSetChanged()
+    const full = deep || sessionsChanged
+    const reason = deep ? 'deep' : sessionsChanged ? 'sessions' : 'files'
+    const summary = await reindex({ mode: 'refresh', reuseSessions: !full, reason, signal })
+    if (full) lastRefreshReason = reason
+    return { changed: Boolean(summary.changed), reason: summary.reason || reason, sessionScan: full, summary }
+  }
+
+  /** Ask for an early check when a caller noticed the index is due. */
+  function kickRefresh() {
+    if (!refreshLoop || refreshSeconds <= 0) return
+    // After a failure the loop owns the backoff; an eager kick would defeat it.
+    if (refreshLoop.stats().lastError) return
+    if (lastCheckedAt && Date.now() - lastCheckedAt < refreshSeconds * 1000) return
+    refreshLoop.kick()
+  }
+
   async function ensureIndex(signal) {
-    if (!loadAttempted) await loadIndex()
+    if (!loadedOnce) await loadIndex()
     if (!index.generatedAt) return reindex({ signal })
     const stale = ttlSeconds > 0 && Date.now() - index.generatedAt > ttlSeconds * 1000
     if (stale) return reindex({ signal })
+    // Never block a tool call on a corpus-wide stat pass: refresh for the next
+    // reader instead of making this one wait.
+    kickRefresh()
     return summarize()
   }
 
@@ -596,6 +780,8 @@ export function apply(ctx, config = {}) {
     ignored: () => [storeDir, indexPath],
     onChange: (dirty) => {
       reindex({ dirtyPaths: dirty }).catch((error) => {
+        // A teardown abort is expected; it is not a failed rebuild.
+        if (lifecycle.signal.aborted) return
         logger?.warn?.(`doclib: incremental rebuild failed: ${String(error)}`)
       })
     },
@@ -625,7 +811,23 @@ export function apply(ctx, config = {}) {
     webCtx.effect(() => webCtx.webServer.register({ kind: 'prefix', path: '/doclib', handler }))
   })
 
-  // Warm the index in the background; failures surface on first use.
+  // ---- background refresh -------------------------------------------------
+
+  refreshLoop = createRefreshLoop({
+    intervalSeconds: refreshSeconds,
+    deepIntervalSeconds: deepRefreshSeconds,
+    tick: ({ deep }) => refreshOnce({ deep }),
+    logger,
+  })
+  if (refreshSeconds > 0) {
+    ctx.effect(() => {
+      refreshLoop.start()
+      return () => refreshLoop.stop()
+    })
+  }
+
+  // Warm the index in the background; failures surface on first use and the
+  // refresh loop retries them with backoff.
   ctx.effect(() => {
     let alive = true
     Promise.resolve()
