@@ -39,7 +39,7 @@ it('indexes recorded session documents through the bundled document library', as
   await expect.poll(() => recentNode.getAttribute('aria-pressed')).toBe('true')
   await expect.poll(() => productionNode.getAttribute('aria-pressed')).toBe('false')
   await page.getByText('分组', { exact: true }).waitFor()
-  await page.getByRole('button', { name: '重建索引', exact: true }).click()
+  await page.getByRole('button', { name: '刷新', exact: true }).click()
   await page.getByText('intro.md', { exact: true }).waitFor()
   const response = await page.request.get(new URL('/doclib/status', scaffold.authenticatedUrl).href)
   expect(response.status()).toBe(200)
@@ -60,6 +60,46 @@ it('indexes recorded session documents through the bundled document library', as
   await dialog.getByRole('button', { name: '关闭', exact: true }).click()
   await expect.poll(() => page.getByRole('dialog', { name: 'intro.md', exact: true }).count()).toBe(0)
   await page.getByRole('button', { name: '返回目录', exact: true }).click()
+
+  // Favorites: the row star feeds the aggregate node, the dialog toggles the
+  // same state, and the browser keeps it across a reload.
+  const introRow = page.locator('.dsh-dl-row').filter({ hasText: 'intro.md' })
+  await introRow.waitFor()
+  await introRow.hover()
+  await introRow.getByRole('button', { name: '收藏', exact: true }).click()
+  await expect.poll(
+    () => introRow.getByRole('button', { name: '取消收藏', exact: true }).count(),
+  ).toBe(1)
+  const favoritesNode = page.getByRole('button', { name: '我的收藏', exact: true })
+  await favoritesNode.click()
+  await page.getByText('收藏时间', { exact: true }).waitFor()
+  await page.locator('.dsh-dl-row').filter({ hasText: 'intro.md' }).waitFor()
+  await page.locator('.dsh-dl-row').filter({ hasText: 'intro.md' }).click()
+  const favoriteDialog = page.getByRole('dialog', { name: 'intro.md', exact: true })
+  await favoriteDialog.waitFor()
+  await favoriteDialog.getByText('已收藏', { exact: true }).waitFor()
+  await favoriteDialog.getByRole('button', { name: '取消收藏', exact: true }).click()
+  await favoriteDialog.getByText('未收藏', { exact: true }).waitFor()
+  await favoriteDialog.getByRole('button', { name: '收藏', exact: true }).click()
+  await favoriteDialog.getByText('已收藏', { exact: true }).waitFor()
+  await favoriteDialog.getByRole('button', { name: '关闭', exact: true }).click()
+  await expect.poll(() => page.getByRole('dialog', { name: 'intro.md', exact: true }).count()).toBe(0)
+
+  // Stored as `{ key: timestamp }`; the legacy `string[]` shape is migrated.
+  const stored = await page.evaluate(
+    () => JSON.parse(localStorage.getItem('dsh-doclib-favorites') || 'null'),
+  ) as Record<string, number> | null
+  expect(stored).toBeTruthy()
+  expect(Array.isArray(stored)).toBe(false)
+  const storedValues = Object.values(stored || {})
+  expect(storedValues.length).toBe(1)
+  expect(storedValues.every(value => typeof value === 'number' && value > 0)).toBe(true)
+
+  await page.reload({ waitUntil: 'load' })
+  await page.getByRole('button', { name: '文档库', exact: true }).click()
+  await page.getByRole('heading', { name: '文档库', exact: true }).waitFor()
+  await page.getByRole('button', { name: '我的收藏', exact: true }).click()
+  await page.locator('.dsh-dl-row').filter({ hasText: 'intro.md' }).waitFor()
   expect(console.pageErrors).toEqual([])
   const artifacts = fileURLToPath(new URL('../../../.artifacts/doclib/', import.meta.url))
   await mkdir(artifacts, { recursive: true })
@@ -96,7 +136,7 @@ it('opens the library at the Session whose 文档 tab was clicked', async () => 
   // The bootstrap index predates the seeded sessions; rebuilding is the same
   // manual step the panel's own test needs, and the pending request must
   // survive it to reveal the Session.
-  await page.getByRole('button', { name: '重建索引', exact: true }).click()
+  await page.getByRole('button', { name: '刷新', exact: true }).click()
   const block = page.locator(`[data-doclib-session="${TAB_TARGET_ID}"]`)
   await block.waitFor({ timeout: 30_000 })
   await page.getByRole('button', { name: '返回文档库', exact: true }).waitFor({ timeout: 30_000 })

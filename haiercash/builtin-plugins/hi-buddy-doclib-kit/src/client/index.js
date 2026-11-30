@@ -122,14 +122,42 @@ window.__ModuleLoader__.load({
 
     const FAVORITES_KEY = 'dsh-doclib-favorites'
 
-    /** Favorite keys survive reloads in this browser; the index itself stays read-only. */
+    /**
+     * Favorites survive reloads in this browser; the index itself stays read-only.
+     * Stored as `{ [key]: favoritedAt }`; the legacy `string[]` shape is migrated
+     * on read and written back so both shapes never coexist.
+     */
     function readFavorites() {
       try {
         const raw = globalThis.localStorage && globalThis.localStorage.getItem(FAVORITES_KEY)
-        const parsed = raw ? JSON.parse(raw) : []
-        return new Set(Array.isArray(parsed) ? parsed.filter((value) => typeof value === 'string') : [])
+        const parsed = raw ? JSON.parse(raw) : null
+        if (Array.isArray(parsed)) {
+          const migrated = new Map()
+          const now = Date.now()
+          for (const value of parsed) {
+            if (typeof value === 'string' && value) migrated.set(value, now)
+          }
+          writeFavorites(migrated)
+          return migrated
+        }
+        const favorites = new Map()
+        for (const [key, value] of Object.entries(parsed || {})) {
+          if (!key || !Number.isFinite(value)) continue
+          favorites.set(key, Math.trunc(value))
+        }
+        return favorites
       } catch {
-        return new Set()
+        return new Map()
+      }
+    }
+
+    function writeFavorites(favorites) {
+      try {
+        if (globalThis.localStorage) {
+          globalThis.localStorage.setItem(FAVORITES_KEY, JSON.stringify(Object.fromEntries(favorites)))
+        }
+      } catch {
+        // A full or blocked localStorage keeps the in-memory state.
       }
     }
 
@@ -433,6 +461,15 @@ window.__ModuleLoader__.load({
         { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
           strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
         h('path', { d: 'M3.6 7.2a1.7 1.7 0 0 1 1.7-1.7h3.5l2 2.2h8a1.7 1.7 0 0 1 1.7 1.7v8.9a1.7 1.7 0 0 1-1.7 1.7H5.3a1.7 1.7 0 0 1-1.7-1.7z' }),
+      )
+    }
+
+    function StarIcon() {
+      return h(
+        'svg',
+        { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
+          strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+        h('path', { d: 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z' }),
       )
     }
 
@@ -827,6 +864,7 @@ window.__ModuleLoader__.load({
         { k: '所在位置', v: place },
         { k: '类型', v: `${type.label}${doc.size ? ` · ${formatSize(doc.size)}` : ''}` },
         { k: '最近访问', v: whenText },
+        { k: '收藏', v: props.favorite ? '已收藏' : '未收藏' },
       ]
 
       let preview
@@ -872,6 +910,20 @@ window.__ModuleLoader__.load({
               { className: 'dsh-dl-cardtitle' },
               h('div', { className: 'dsh-dl-cardname', title: doc.rel || doc.name }, doc.name),
               h('div', { className: 'dsh-dl-cardsub' }, subtitle),
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'dsh-dl-iconbtn dsh-dl-fav',
+                'data-on': props.favorite ? 'true' : 'false',
+                title: props.favorite ? '取消收藏' : '收藏',
+                'aria-label': props.favorite ? '取消收藏' : '收藏',
+                onClick: () => {
+                  if (typeof props.onToggleFavorite === 'function') props.onToggleFavorite(doc)
+                },
+              },
+              '★',
             ),
             h('button', { type: 'button', className: 'dsh-dl-iconbtn', title: '关闭', onClick: props.onClose }, '✕'),
           ),
@@ -1036,7 +1088,7 @@ window.__ModuleLoader__.load({
 
       // A workspace removed by a rebuild falls back to the ungrouped list.
       React.useEffect(() => {
-        if (!tree || node === 'recent' || node === 'production') return
+        if (!tree || node === 'recent' || node === 'favorites' || node === 'production') return
         const exists = ((tree && tree.workspaces) || []).some(
           (workspace) => !isFolderWorkspace(workspace) && `ws:${workspace.id}` === node,
         )
@@ -1066,14 +1118,10 @@ window.__ModuleLoader__.load({
 
       const toggleFavorite = React.useCallback((key) => {
         setFavorites((current) => {
-          const next = new Set(current)
+          const next = new Map(current)
           if (next.has(key)) next.delete(key)
-          else next.add(key)
-          try {
-            globalThis.localStorage.setItem(FAVORITES_KEY, JSON.stringify([...next]))
-          } catch {
-            // A full or blocked localStorage keeps the in-memory state.
-          }
+          else next.set(key, Date.now())
+          writeFavorites(next)
           return next
         })
       }, [])
@@ -1307,7 +1355,20 @@ window.__ModuleLoader__.load({
         () => workspaceGroups.reduce((total, group) => total + group.total, 0),
         [workspaceGroups],
       )
-      const allDocs = React.useMemo(() => allDocuments().filter(visible), [tree, results, filter])
+      const favoriteDocs = React.useMemo(() => {
+        const docs = flattenTree(tree).filter((doc) => favorites.has(doc.key) && visible(doc))
+        docs.sort((a, b) => (favorites.get(b.key) || 0) - (favorites.get(a.key) || 0))
+        return docs
+      }, [tree, favorites, filter])
+      const allDocs = React.useMemo(() => {
+        const docs = allDocuments().filter(visible)
+        // The favorites node is a filtered view: select-all must not reach
+        // documents the list does not show.
+        if (node === 'favorites' && !(results && Array.isArray(results.results))) {
+          return docs.filter((doc) => favorites.has(doc.key))
+        }
+        return docs
+      }, [tree, results, filter, node, favorites])
       const visibleKeys = allDocs.map((doc) => doc.key)
       const allSelected = visibleKeys.length > 0 && visibleKeys.every((key) => selection.has(key))
       const localFiltering = Boolean(localQuery.trim()) || localFilter !== 'all' || starOnly
@@ -1552,6 +1613,8 @@ window.__ModuleLoader__.load({
           activeDoc
             ? h(DocumentDialog, {
                 doc: activeDoc,
+                favorite: favorites.has(activeDoc.key),
+                onToggleFavorite: (doc) => toggleFavorite(doc.key),
                 onClose: () => setActiveDoc(null),
                 onAddToTask: addActiveDocToTask,
               })
@@ -1563,6 +1626,12 @@ window.__ModuleLoader__.load({
       function documentRow(doc, extraKey) {
         const isSelected = selection.has(doc.key)
         const type = classify(doc)
+        const fav = favorites.has(doc.key)
+        // The favorites view replaces "time" with "favorited at"; searches keep
+        // the index time because a hit may show a document favorited long ago.
+        const timeText = node === 'favorites' && !isSearching
+          ? relativeTime(favorites.get(doc.key)) || '—'
+          : relativeTime(doc.updatedAt) || '—'
         return h(
           'div',
           {
@@ -1589,10 +1658,25 @@ window.__ModuleLoader__.load({
             { className: 'dsh-dl-namecell' },
             h(DocIcon, { tone: type.tone, glyph: type.glyph }),
             h('span', { className: 'dsh-dl-fname' }, doc.name),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'dsh-dl-fav',
+                'data-on': fav ? 'true' : 'false',
+                title: fav ? '取消收藏' : '收藏',
+                'aria-label': fav ? '取消收藏' : '收藏',
+                onClick: (event) => {
+                  event.stopPropagation()
+                  toggleFavorite(doc.key)
+                },
+              },
+              '★',
+            ),
           ),
           h('div', { className: 'dsh-dl-type' }, type.label),
           h('div', { className: 'dsh-dl-cell', title: doc.workspace }, doc.workspace || '—'),
-          h('div', { className: 'dsh-dl-cell' }, relativeTime(doc.updatedAt) || '—'),
+          h('div', { className: 'dsh-dl-cell' }, timeText),
           h('div', { className: 'dsh-dl-cell' }, formatSize(doc.size)),
           doc.snippet
             ? h('div', { className: 'dsh-dl-snippet' }, truncate(doc.snippet, 220))
@@ -1726,12 +1810,18 @@ window.__ModuleLoader__.load({
         body = h(
           'div',
           { className: 'dsh-dl-empty' },
-          filter === 'all'
-            ? '这个文档库还没有内容。文档来自会话：你上传的文件，或会话生成/修改的文件。'
-            : '当前类型筛选下没有文档。',
+          node === 'favorites'
+            ? filter === 'all'
+              ? '暂无收藏的资料，可在文档列表中点击行内星标添加。'
+              : '当前类型筛选下没有收藏文档。'
+            : filter === 'all'
+              ? '这个文档库还没有内容。文档来自会话：你上传的文件，或会话生成/修改的文件。'
+              : '当前类型筛选下没有文档。',
         )
       } else if (isSearching) {
         body = allDocs.map((doc) => documentRow(doc, `h:${doc.key}`))
+      } else if (node === 'favorites') {
+        body = favoriteDocs.map((doc) => documentRow(doc, `f:${doc.key}`))
       } else if (node === 'recent') {
         body = recentDocs.length
           ? recentDocs.map((doc) => documentRow(doc, `r:${doc.key}`))
@@ -1788,7 +1878,7 @@ window.__ModuleLoader__.load({
             'div',
             { className: 'dsh-dl-push' },
             h('button', { type: 'button', className: 'dsh-dl-btn', onClick: rebuild, disabled: busy },
-              busy ? '处理中…' : '重建索引'),
+              busy ? '处理中…' : '刷新'),
           ),
         ),
         h(
@@ -1839,6 +1929,7 @@ window.__ModuleLoader__.load({
             'aside',
             { className: 'dsh-dl-rail', 'aria-label': '文档库节点' },
             railButton('recent', h(ClockIcon), '最近', recentDocs.length),
+            railButton('favorites', h(StarIcon), '我的收藏', favoriteDocs.length),
             railButton('production', h(FolderIcon), '本地产物', treeDocs.length),
             h('div', { className: 'dsh-dl-railtitle' }, '分组'),
             workspaceGroups.length
@@ -1875,7 +1966,7 @@ window.__ModuleLoader__.load({
                 h('div', null, '名称'),
                 h('div', null, '类型'),
                 h('div', null, '工作区'),
-                h('div', null, '时间'),
+                h('div', null, node === 'favorites' && !isSearching ? '收藏时间' : '时间'),
                 h('div', null, '大小'),
               ),
               body,
@@ -1893,6 +1984,8 @@ window.__ModuleLoader__.load({
         activeDoc
           ? h(DocumentDialog, {
               doc: activeDoc,
+              favorite: favorites.has(activeDoc.key),
+              onToggleFavorite: (doc) => toggleFavorite(doc.key),
               onClose: () => setActiveDoc(null),
               onAddToTask: addActiveDocToTask,
             })

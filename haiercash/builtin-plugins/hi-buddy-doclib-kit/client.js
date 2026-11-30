@@ -167,10 +167,12 @@
 .dsh-dl-locname .dsh-dl-fname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dsh-dl-loccell { color: var(--dsw-alias-label-secondary); font-size: 12px; overflow: hidden;
   text-overflow: ellipsis; white-space: nowrap; }
-.dsh-dl-fav { border: 0; background: transparent; padding: 1px 3px; cursor: pointer;
+.dsh-dl-fav { border: 0; background: transparent; padding: 1px 3px; cursor: pointer; flex: none;
   color: var(--dsw-alias-label-secondary); opacity: 0; font-size: 13px; line-height: 1; }
-.dsh-dl-localrow:hover .dsh-dl-fav, .dsh-dl-fav[data-on='true'] { opacity: 1; }
+.dsh-dl-localrow:hover .dsh-dl-fav, .dsh-dl-row:hover .dsh-dl-fav,
+.dsh-dl-cardhead .dsh-dl-fav, .dsh-dl-fav[data-on='true'] { opacity: 1; }
 .dsh-dl-fav[data-on='true'] { color: #d99b2b; }
+.dsh-dl-cardhead .dsh-dl-fav { width: 28px; height: 28px; padding: 0; font-size: 15px; }
 .dsh-dl-localgroup { }
 .dsh-dl-localws { display: flex; align-items: center; gap: 8px; padding: 12px 18px 6px;
   font-size: 13px; font-weight: 600; border-bottom: 1px solid var(--dsw-alias-border-l1); cursor: pointer; }
@@ -382,10 +384,32 @@
       function readFavorites() {
         try {
           const raw = globalThis.localStorage && globalThis.localStorage.getItem(FAVORITES_KEY);
-          const parsed = raw ? JSON.parse(raw) : [];
-          return new Set(Array.isArray(parsed) ? parsed.filter((value) => typeof value === "string") : []);
+          const parsed = raw ? JSON.parse(raw) : null;
+          if (Array.isArray(parsed)) {
+            const migrated = /* @__PURE__ */ new Map();
+            const now = Date.now();
+            for (const value of parsed) {
+              if (typeof value === "string" && value) migrated.set(value, now);
+            }
+            writeFavorites(migrated);
+            return migrated;
+          }
+          const favorites = /* @__PURE__ */ new Map();
+          for (const [key, value] of Object.entries(parsed || {})) {
+            if (!key || !Number.isFinite(value)) continue;
+            favorites.set(key, Math.trunc(value));
+          }
+          return favorites;
         } catch {
-          return /* @__PURE__ */ new Set();
+          return /* @__PURE__ */ new Map();
+        }
+      }
+      function writeFavorites(favorites) {
+        try {
+          if (globalThis.localStorage) {
+            globalThis.localStorage.setItem(FAVORITES_KEY, JSON.stringify(Object.fromEntries(favorites)));
+          }
+        } catch {
         }
       }
       function localTypeLabel(doc) {
@@ -688,6 +712,23 @@
           h("path", { d: "M3.6 7.2a1.7 1.7 0 0 1 1.7-1.7h3.5l2 2.2h8a1.7 1.7 0 0 1 1.7 1.7v8.9a1.7 1.7 0 0 1-1.7 1.7H5.3a1.7 1.7 0 0 1-1.7-1.7z" })
         );
       }
+      function StarIcon() {
+        return h(
+          "svg",
+          {
+            width: 15,
+            height: 15,
+            viewBox: "0 0 24 24",
+            fill: "none",
+            stroke: "currentColor",
+            strokeWidth: 1.7,
+            strokeLinecap: "round",
+            strokeLinejoin: "round",
+            "aria-hidden": true
+          },
+          h("path", { d: "M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z" })
+        );
+      }
       const composerState = { sessionId: null, draft: "", draftRev: 0 };
       let panelContext = null;
       function service(name) {
@@ -965,7 +1006,8 @@
           { k: "\u6240\u6709\u8005", v: "\u672C\u673A" },
           { k: "\u6240\u5728\u4F4D\u7F6E", v: place },
           { k: "\u7C7B\u578B", v: `${type.label}${doc.size ? ` \xB7 ${formatSize(doc.size)}` : ""}` },
-          { k: "\u6700\u8FD1\u8BBF\u95EE", v: whenText }
+          { k: "\u6700\u8FD1\u8BBF\u95EE", v: whenText },
+          { k: "\u6536\u85CF", v: props.favorite ? "\u5DF2\u6536\u85CF" : "\u672A\u6536\u85CF" }
         ];
         let preview;
         if (state.loading) {
@@ -1009,6 +1051,20 @@
                 { className: "dsh-dl-cardtitle" },
                 h("div", { className: "dsh-dl-cardname", title: doc.rel || doc.name }, doc.name),
                 h("div", { className: "dsh-dl-cardsub" }, subtitle)
+              ),
+              h(
+                "button",
+                {
+                  type: "button",
+                  className: "dsh-dl-iconbtn dsh-dl-fav",
+                  "data-on": props.favorite ? "true" : "false",
+                  title: props.favorite ? "\u53D6\u6D88\u6536\u85CF" : "\u6536\u85CF",
+                  "aria-label": props.favorite ? "\u53D6\u6D88\u6536\u85CF" : "\u6536\u85CF",
+                  onClick: () => {
+                    if (typeof props.onToggleFavorite === "function") props.onToggleFavorite(doc);
+                  }
+                },
+                "\u2605"
               ),
               h("button", { type: "button", className: "dsh-dl-iconbtn", title: "\u5173\u95ED", onClick: props.onClose }, "\u2715")
             ),
@@ -1153,7 +1209,7 @@
           pendingSessionFocus = null;
         }, []);
         React.useEffect(() => {
-          if (!tree || node === "recent" || node === "production") return;
+          if (!tree || node === "recent" || node === "favorites" || node === "production") return;
           const exists = (tree && tree.workspaces || []).some(
             (workspace) => !isFolderWorkspace(workspace) && `ws:${workspace.id}` === node
           );
@@ -1178,13 +1234,10 @@
         }, []);
         const toggleFavorite = React.useCallback((key) => {
           setFavorites((current) => {
-            const next = new Set(current);
+            const next = new Map(current);
             if (next.has(key)) next.delete(key);
-            else next.add(key);
-            try {
-              globalThis.localStorage.setItem(FAVORITES_KEY, JSON.stringify([...next]));
-            } catch {
-            }
+            else next.set(key, Date.now());
+            writeFavorites(next);
             return next;
           });
         }, []);
@@ -1374,7 +1427,18 @@
           () => workspaceGroups.reduce((total, group) => total + group.total, 0),
           [workspaceGroups]
         );
-        const allDocs = React.useMemo(() => allDocuments().filter(visible), [tree, results, filter]);
+        const favoriteDocs = React.useMemo(() => {
+          const docs = flattenTree(tree).filter((doc) => favorites.has(doc.key) && visible(doc));
+          docs.sort((a, b) => (favorites.get(b.key) || 0) - (favorites.get(a.key) || 0));
+          return docs;
+        }, [tree, favorites, filter]);
+        const allDocs = React.useMemo(() => {
+          const docs = allDocuments().filter(visible);
+          if (node === "favorites" && !(results && Array.isArray(results.results))) {
+            return docs.filter((doc) => favorites.has(doc.key));
+          }
+          return docs;
+        }, [tree, results, filter, node, favorites]);
         const visibleKeys = allDocs.map((doc) => doc.key);
         const allSelected = visibleKeys.length > 0 && visibleKeys.every((key) => selection.has(key));
         const localFiltering = Boolean(localQuery.trim()) || localFilter !== "all" || starOnly;
@@ -1606,6 +1670,8 @@
             ),
             activeDoc ? h(DocumentDialog, {
               doc: activeDoc,
+              favorite: favorites.has(activeDoc.key),
+              onToggleFavorite: (doc) => toggleFavorite(doc.key),
               onClose: () => setActiveDoc(null),
               onAddToTask: addActiveDocToTask
             }) : null,
@@ -1615,6 +1681,8 @@
         function documentRow(doc, extraKey) {
           const isSelected = selection.has(doc.key);
           const type = classify(doc);
+          const fav = favorites.has(doc.key);
+          const timeText = node === "favorites" && !isSearching ? relativeTime(favorites.get(doc.key)) || "\u2014" : relativeTime(doc.updatedAt) || "\u2014";
           return h(
             "div",
             {
@@ -1640,11 +1708,26 @@
               "div",
               { className: "dsh-dl-namecell" },
               h(DocIcon, { tone: type.tone, glyph: type.glyph }),
-              h("span", { className: "dsh-dl-fname" }, doc.name)
+              h("span", { className: "dsh-dl-fname" }, doc.name),
+              h(
+                "button",
+                {
+                  type: "button",
+                  className: "dsh-dl-fav",
+                  "data-on": fav ? "true" : "false",
+                  title: fav ? "\u53D6\u6D88\u6536\u85CF" : "\u6536\u85CF",
+                  "aria-label": fav ? "\u53D6\u6D88\u6536\u85CF" : "\u6536\u85CF",
+                  onClick: (event) => {
+                    event.stopPropagation();
+                    toggleFavorite(doc.key);
+                  }
+                },
+                "\u2605"
+              )
             ),
             h("div", { className: "dsh-dl-type" }, type.label),
             h("div", { className: "dsh-dl-cell", title: doc.workspace }, doc.workspace || "\u2014"),
-            h("div", { className: "dsh-dl-cell" }, relativeTime(doc.updatedAt) || "\u2014"),
+            h("div", { className: "dsh-dl-cell" }, timeText),
             h("div", { className: "dsh-dl-cell" }, formatSize(doc.size)),
             doc.snippet ? h("div", { className: "dsh-dl-snippet" }, truncate(doc.snippet, 220)) : null
           );
@@ -1761,10 +1844,12 @@
           body = h(
             "div",
             { className: "dsh-dl-empty" },
-            filter === "all" ? "\u8FD9\u4E2A\u6587\u6863\u5E93\u8FD8\u6CA1\u6709\u5185\u5BB9\u3002\u6587\u6863\u6765\u81EA\u4F1A\u8BDD\uFF1A\u4F60\u4E0A\u4F20\u7684\u6587\u4EF6\uFF0C\u6216\u4F1A\u8BDD\u751F\u6210/\u4FEE\u6539\u7684\u6587\u4EF6\u3002" : "\u5F53\u524D\u7C7B\u578B\u7B5B\u9009\u4E0B\u6CA1\u6709\u6587\u6863\u3002"
+            node === "favorites" ? filter === "all" ? "\u6682\u65E0\u6536\u85CF\u7684\u8D44\u6599\uFF0C\u53EF\u5728\u6587\u6863\u5217\u8868\u4E2D\u70B9\u51FB\u884C\u5185\u661F\u6807\u6DFB\u52A0\u3002" : "\u5F53\u524D\u7C7B\u578B\u7B5B\u9009\u4E0B\u6CA1\u6709\u6536\u85CF\u6587\u6863\u3002" : filter === "all" ? "\u8FD9\u4E2A\u6587\u6863\u5E93\u8FD8\u6CA1\u6709\u5185\u5BB9\u3002\u6587\u6863\u6765\u81EA\u4F1A\u8BDD\uFF1A\u4F60\u4E0A\u4F20\u7684\u6587\u4EF6\uFF0C\u6216\u4F1A\u8BDD\u751F\u6210/\u4FEE\u6539\u7684\u6587\u4EF6\u3002" : "\u5F53\u524D\u7C7B\u578B\u7B5B\u9009\u4E0B\u6CA1\u6709\u6587\u6863\u3002"
           );
         } else if (isSearching) {
           body = allDocs.map((doc) => documentRow(doc, `h:${doc.key}`));
+        } else if (node === "favorites") {
+          body = favoriteDocs.map((doc) => documentRow(doc, `f:${doc.key}`));
         } else if (node === "recent") {
           body = recentDocs.length ? recentDocs.map((doc) => documentRow(doc, `r:${doc.key}`)) : h("div", { className: "dsh-dl-empty" }, "\u8FD8\u6CA1\u6709\u672C\u5730\u4EA7\u7269\u3002");
         } else {
@@ -1806,7 +1891,7 @@
               h(
                 "button",
                 { type: "button", className: "dsh-dl-btn", onClick: rebuild, disabled: busy },
-                busy ? "\u5904\u7406\u4E2D\u2026" : "\u91CD\u5EFA\u7D22\u5F15"
+                busy ? "\u5904\u7406\u4E2D\u2026" : "\u5237\u65B0"
               )
             )
           ),
@@ -1856,6 +1941,7 @@
               "aside",
               { className: "dsh-dl-rail", "aria-label": "\u6587\u6863\u5E93\u8282\u70B9" },
               railButton("recent", h(ClockIcon), "\u6700\u8FD1", recentDocs.length),
+              railButton("favorites", h(StarIcon), "\u6211\u7684\u6536\u85CF", favoriteDocs.length),
               railButton("production", h(FolderIcon), "\u672C\u5730\u4EA7\u7269", treeDocs.length),
               h("div", { className: "dsh-dl-railtitle" }, "\u5206\u7EC4"),
               workspaceGroups.length ? workspaceGroups.map((workspace) => railButton(
@@ -1888,7 +1974,7 @@
                   h("div", null, "\u540D\u79F0"),
                   h("div", null, "\u7C7B\u578B"),
                   h("div", null, "\u5DE5\u4F5C\u533A"),
-                  h("div", null, "\u65F6\u95F4"),
+                  h("div", null, node === "favorites" && !isSearching ? "\u6536\u85CF\u65F6\u95F4" : "\u65F6\u95F4"),
                   h("div", null, "\u5927\u5C0F")
                 ),
                 body
@@ -1903,6 +1989,8 @@
           ),
           activeDoc ? h(DocumentDialog, {
             doc: activeDoc,
+            favorite: favorites.has(activeDoc.key),
+            onToggleFavorite: (doc) => toggleFavorite(doc.key),
             onClose: () => setActiveDoc(null),
             onAddToTask: addActiveDocToTask
           }) : null,
