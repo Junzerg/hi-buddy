@@ -1,6 +1,7 @@
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { expect, it } from 'vitest'
 import type {} from '@deepseek-ai/dsh-skill'
 import { SessionId } from '@deepseek-ai/dsh-session'
@@ -70,5 +71,28 @@ it('isolates replay skill discovery from every ambient host root', async () => {
       else process.env.DSH_BUNDLED_SKILL_DIR = originalBundled
       await rm(ambient, { recursive: true, force: true })
     }
+  }
+})
+
+it('loads the bundled BrowserSkill into a session when enabled', async () => {
+  const scaffold = await launchWebScaffold({
+    extraOverlayPath: fileURLToPath(new URL('./browser-skill.overlay.yml', import.meta.url)),
+  })
+  try {
+    const { ctx } = scaffold
+    const handle = await ctx.agents.create({
+      sessionId: SessionId('bundled-browser-skill'),
+      setup: agentCtx => ctx.agentPresets.mount(agentCtx).then(() => undefined),
+    })
+    try {
+      const options = { cwd: scaffold.workspaceCwd, scope: handle.agent }
+      const skill = await ctx.skills.get('browser-skill', options)
+      expect(skill).toMatchObject({ source: 'bundled', invocation: { userInvocable: true } })
+      expect(skill?.content).toContain('bsk')
+    } finally {
+      await handle.dispose()
+    }
+  } finally {
+    await scaffold.close()
   }
 })

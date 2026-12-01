@@ -206,6 +206,7 @@
     "@deepseek-ai/dsh-system-prompt": "workspace:*",
     "@deepseek-ai/dsh-tools": "workspace:*",
     "@deepseek-ai/dsh-typert-protocol": "workspace:*",
+    "@wxg-prc-cpg/browser-skill-dsh-plugin": "file:../../../haiercash/builtin-plugins/browser-skill-dsh-plugin-0.6.0.tgz",
     "hi-buddy-claude-kit": "file:../../../haiercash/builtin-plugins/hi-buddy-claude-kit-0.1.0-alpha.20.tgz",
     "hi-buddy-glossary-kit": "file:../../../haiercash/builtin-plugins/hi-buddy-glossary-kit-0.3.0-rc.2.tgz",
     "hi-buddy-session-pool-kit": "file:../../../haiercash/builtin-plugins/hi-buddy-session-pool-kit-0.2.2.tgz",

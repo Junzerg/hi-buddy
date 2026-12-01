@@ -46,6 +46,10 @@
     - id: doclib
       name: '@local/dsh-plugin-doclib'
 
+    - id: browserskill
+      name: '@wxg-prc-cpg/browser-skill-dsh-plugin'
+      disabled: !!js "ctx.get('profileContext')?.name !== 'desktop'"
+
     - id: session-pool
       name: hi-buddy-session-pool-kit
       disabled: true
