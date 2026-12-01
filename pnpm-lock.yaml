@@ -3385,9 +3385,6 @@ importers:
       '@local/dsh-plugin-doclib':
         specifier: workspace:*
         version: link:../../../haiercash/builtin-plugins/hi-buddy-doclib-kit
-      '@wxg-prc-cpg/browser-skill-dsh-plugin':
-        specifier: file:../../../haiercash/builtin-plugins/browser-skill-dsh-plugin-0.6.0.tgz
-        version: file:haiercash/builtin-plugins/browser-skill-dsh-plugin-0.6.0.tgz(@deepseek-ai/cordis@vendor+cordis)(@deepseek-ai/schemastery@vendor+schemastery)
       commander:
         specifier: ^15.0.0
         version: 15.0.0
@@ -22118,14 +22115,6 @@ packages:
   '@vueuse/shared@12.8.2':
     resolution: {integrity: sha512-dznP38YzxZoNloI0qpEfpkms8knDtaoQ6Y/sfS0L7Yki4zh40LFHEhur0odJC6xTHG5dxWVPiUWBXn+wCG2s5w==}
 
-  '@wxg-prc-cpg/browser-skill-dsh-plugin@file:haiercash/builtin-plugins/browser-skill-dsh-plugin-0.6.0.tgz':
-    resolution: {integrity: sha512-hvggfLESahhD87OtyXWFc+5rXRteBci0CIfv7cqGQ572Bcw3+1PmrOPVO+UhHHz07CUPPcXvjnXjtUrp58Uz5Q==, tarball: file:haiercash/builtin-plugins/browser-skill-dsh-plugin-0.6.0.tgz}
-    version: 0.6.0
-    hasBin: true
-    peerDependencies:
-      '@deepseek-ai/cordis': ^4.0.2
-      '@deepseek-ai/schemastery': ^3.18.2
-
   '@xmldom/xmldom@0.8.15':
     resolution: {integrity: sha512-/5NV/vDALVFDXgLmfsy9TRCBlKwO2LNBFzpzvb9iIj+jR+eSc6DLYYvVOdivT/jm7MtU6TebYuRmzEOI7w40UA==}
     engines: {node: '>=10.0.0'}
@@ -29719,11 +29708,6 @@ snapshots:
       vue: 3.5.42(typescript@6.0.3)
     transitivePeerDependencies:
       - typescript
-
-  '@wxg-prc-cpg/browser-skill-dsh-plugin@file:haiercash/builtin-plugins/browser-skill-dsh-plugin-0.6.0.tgz(@deepseek-ai/cordis@vendor+cordis)(@deepseek-ai/schemastery@vendor+schemastery)':
-    dependencies:
-      '@deepseek-ai/cordis': link:vendor/cordis
-      '@deepseek-ai/schemastery': link:vendor/schemastery
 
   '@xmldom/xmldom@0.8.15': {}
 
