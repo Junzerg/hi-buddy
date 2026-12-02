@@ -178,7 +178,7 @@ it('keeps built-in archive package names unique and matches the host dependency 
   }
   const pinned = Object.entries(host.dependencies).filter(([, specifier]) =>
     specifier.startsWith('file:../../../haiercash/builtin-plugins/'))
-  expect(pinned).toHaveLength(3)
+  expect(pinned).toHaveLength(4)
   for (const [name, specifier] of pinned) expect(archives.get(name)).toBe(basename(specifier))
 })
 
@@ -193,11 +193,12 @@ it('ships the document-library workspace client in its built-in archive', () => 
 })
 
 it.each([
+  ['dsh-browser-cdp', '1.21.5'],
   ['hi-buddy-claude-kit', '0.1.0-alpha.20'],
   ['hi-buddy-session-pool-kit', '0.2.2'],
   ['hi-buddy-glossary-kit', '0.3.0-rc.2'],
   ['local-dsh-plugin-doclib', '0.1.1'],
-])('ships %s and resolves its peers from the local package set', (name, version) => {
+])('ships %s and resolves its dependencies from the local package set', (name, version) => {
   const root = mkdtempSync(join(tmpdir(), 'desktop-kit-packages-'))
   onTestFinished(() => { rmSync(root, { recursive: true, force: true }) })
   const inputs = join(root, 'inputs')
@@ -205,15 +206,16 @@ it.each([
   const kitPath = join(import.meta.dirname, `../../../haiercash/builtin-plugins/${name}-${version}.tgz`)
   const kit = JSON.parse(execFileSync('tar', ['-xOzf', kitPath, 'package/package.json'], { encoding: 'utf8' })) as {
     name: string
+    dependencies?: Record<string, string>
     peerDependencies?: Record<string, string>
   }
   const manifests: Record<string, Record<string, unknown>> = {
     '@deepseek-ai/dsh': { dependencies: { [kit.name]: version } },
     '@deepseek-ai/dsh-desktop-host': {},
-    ...Object.fromEntries(Object.keys(kit.peerDependencies ?? {}).map(name => [name, {}])),
+    ...Object.fromEntries(Object.keys({ ...kit.dependencies, ...kit.peerDependencies }).map(name => [name, {}])),
   }
   for (const [name, fields] of Object.entries(manifests)) {
-    const stem = name.replace('@deepseek-ai/', '')
+    const stem = name.replace('@deepseek-ai/', '').replace(/^@/u, '').replace('/', '-')
     const folder = join(root, stem, 'package')
     mkdirSync(folder, { recursive: true })
     writeFileSync(join(folder, 'package.json'), JSON.stringify({ name, version: '0.2.2-rc.1', ...fields }))
