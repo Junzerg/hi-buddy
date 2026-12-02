@@ -1,0 +1,10 @@
+# Bilingual-pair consistency record for 0.2.2-rc.1.20261202.1.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write haiercash/haier-upstream-sync/records/0.2.2-rc.1.20261202.1.md
+/hibuddy-0-2-2-rc-1-20261202-1:
+  en: 9b3ed9c769a7271d
+  zh: 4c607cc40dc9fe78
+/hibuddy-0-2-2-rc-1-20261202-1/windows-packaging-and-acceptance:
+  en: 66e7a2cfaea43954
+  zh: 24eaa9af502bb700
