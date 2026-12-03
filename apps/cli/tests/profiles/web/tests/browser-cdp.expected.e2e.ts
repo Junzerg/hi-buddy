@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { FiberState } from '@deepseek-ai/cordis'
 import { expect, it } from 'vitest'
 import { browserCdpStateDirectory } from '../../../../../desktop-host/src/browser-cdp-state.ts'
-import { webGet, withDefaultWeb } from './default-web-process.ts'
+import { webGet, webRequest, withDefaultWeb } from './default-web-process.ts'
 
 const browserPatch = fileURLToPath(new URL('./fixtures/browser-cdp.patch.yml', import.meta.url))
 
@@ -42,12 +42,13 @@ it('loads the Agent browser and its authenticated watch API when enabled', async
   })
 })
 
-it('reuses the cast worker registered in the Desktop browser state directory', async (test) => {
+it('reuses the Desktop cast worker for the spaces list and local refresh', async (test) => {
   let spacesRequests = 0
+  let browserConnected = false
   const worker = createServer((req, res) => {
     if (req.url === '/api/spaces') spacesRequests++
     res.setHeader('Content-Type', 'application/json')
-    res.end(JSON.stringify(req.url === '/api/health' ? { workerOk: true } : { ok: true, spaces: [] }))
+    res.end(JSON.stringify(req.url === '/api/health' ? { workerOk: true, browserConnected } : { ok: true, spaces: [] }))
   })
   worker.listen(0, '127.0.0.1')
   try {
@@ -59,7 +60,12 @@ it('reuses the cast worker registered in the Desktop browser state directory', a
       const cookie = auth.headers['set-cookie']?.[0]?.split(';', 1)[0]
       if (cookie === undefined) throw new Error('the Web startup response did not issue an authentication cookie')
       const endpoint = new URL('/api/bcdp/spaces', url)
-      for (let attempt = 0; attempt < 2; attempt++) {
+      const syncEndpoint = new URL('/api/bcdp/sync', url)
+      for (const connected of [false, true]) {
+        browserConnected = connected
+        const sync = await webRequest(syncEndpoint, test.signal, { method: 'POST', headers: { cookie } })
+        expect(sync.status).toBe(200)
+        expect(JSON.parse(sync.text)).toEqual({ ok: true, action: 'attach', ready: connected })
         const response = await webGet(endpoint, test.signal, { cookie })
         expect(response.status).toBe(200)
         expect(JSON.parse(response.text)).toMatchObject({ ok: true, spaces: [] })

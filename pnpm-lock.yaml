@@ -3389,8 +3389,8 @@ importers:
         specifier: ^15.0.0
         version: 15.0.0
       dsh-browser-cdp:
-        specifier: file:../../../haiercash/builtin-plugins/dsh-browser-cdp-1.21.5.tgz
-        version: file:haiercash/builtin-plugins/dsh-browser-cdp-1.21.5.tgz(@deepseek-ai/dsh-client-locale@packages+client+locale)(@deepseek-ai/dsh-client-ui-settings-plugins@packages+client+ui-settings-plugins)(@deepseek-ai/dsh-system-prompt@packages+core+system-prompt)(@deepseek-ai/dsh-tools@packages+core+tools)(react@18.3.1)
+        specifier: file:../../../haiercash/builtin-plugins/dsh-browser-cdp-1.21.5-hibuddy.1.tgz
+        version: file:haiercash/builtin-plugins/dsh-browser-cdp-1.21.5-hibuddy.1.tgz(@deepseek-ai/dsh-client-locale@packages+client+locale)(@deepseek-ai/dsh-client-ui-settings-plugins@packages+client+ui-settings-plugins)(@deepseek-ai/dsh-system-prompt@packages+core+system-prompt)(@deepseek-ai/dsh-tools@packages+core+tools)(react@18.3.1)
       hi-buddy-claude-kit:
         specifier: file:../../../haiercash/builtin-plugins/hi-buddy-claude-kit-0.1.0-alpha.20.tgz
         version: file:haiercash/builtin-plugins/hi-buddy-claude-kit-0.1.0-alpha.20.tgz(@anthropic-ai/sdk@0.129.0(zod@4.4.3))(@deepseek-ai/cordis@vendor+cordis)(@deepseek-ai/dsh-credentials@0.2.2-rc.1(@deepseek-ai/cordis@vendor+cordis))(@deepseek-ai/dsh-storage-domain@packages+storage+storage-domain)(@deepseek-ai/dsh-typert-protocol@packages+typert+protocol)(@modelcontextprotocol/sdk@1.31.0(supports-color@9.4.0)(zod@4.4.3))
@@ -23065,9 +23065,9 @@ packages:
     resolution: {integrity: sha512-uBq4egWHTcTt33a72vpSG0z3HnPuIl6NqYcTrKEg2azoEyl2hpW0zqlxysq2pK9HlDIHyHyakeYaYnSAwd8bow==}
     engines: {node: '>=12'}
 
-  dsh-browser-cdp@file:haiercash/builtin-plugins/dsh-browser-cdp-1.21.5.tgz:
-    resolution: {integrity: sha512-F5uEDl5Na+vYxuHicldCVYvwy/HqyPBBuWH3kPNtRRcYhypfcBCryyS8il+a94osRWUxOlYX0kQlnigbcHIu3g==, tarball: file:haiercash/builtin-plugins/dsh-browser-cdp-1.21.5.tgz}
-    version: 1.21.5
+  dsh-browser-cdp@file:haiercash/builtin-plugins/dsh-browser-cdp-1.21.5-hibuddy.1.tgz:
+    resolution: {integrity: sha512-dVDVVEmcGoOI0SWFT1LB1gknC7dEnhDETA/KMg8kWh8GOBOW0xnYcpCvw1EPCRqbRlMhug0u5uQRRAmWnbWzew==, tarball: file:haiercash/builtin-plugins/dsh-browser-cdp-1.21.5-hibuddy.1.tgz}
+    version: 1.21.5-hibuddy.1
     engines: {dsh: '>=0.1.0-rc.2 <0.3.0-0', node: '>=22'}
     peerDependencies:
       '@deepseek-ai/dsh-client-locale': '>=0.1.0-rc.2 <0.3.0-0'
@@ -30786,7 +30786,7 @@ snapshots:
 
   dotenv@16.6.1: {}
 
-  dsh-browser-cdp@file:haiercash/builtin-plugins/dsh-browser-cdp-1.21.5.tgz(@deepseek-ai/dsh-client-locale@packages+client+locale)(@deepseek-ai/dsh-client-ui-settings-plugins@packages+client+ui-settings-plugins)(@deepseek-ai/dsh-system-prompt@packages+core+system-prompt)(@deepseek-ai/dsh-tools@packages+core+tools)(react@18.3.1):
+  dsh-browser-cdp@file:haiercash/builtin-plugins/dsh-browser-cdp-1.21.5-hibuddy.1.tgz(@deepseek-ai/dsh-client-locale@packages+client+locale)(@deepseek-ai/dsh-client-ui-settings-plugins@packages+client+ui-settings-plugins)(@deepseek-ai/dsh-system-prompt@packages+core+system-prompt)(@deepseek-ai/dsh-tools@packages+core+tools)(react@18.3.1):
     dependencies:
       '@deepseek-ai/schemastery': link:vendor/schemastery
       react: 18.3.1

@@ -192,8 +192,21 @@ it('ships the document-library workspace client in its built-in archive', () => 
   expect(archived).toEqual(readFileSync(join(source, 'client.js')))
 })
 
+it('makes the bundled Agent browser write to the desktop cast worker state directory', () => {
+  const root = mkdtempSync(join(tmpdir(), 'desktop-browser-cdp-'))
+  onTestFinished(() => { rmSync(root, { recursive: true, force: true }) })
+  const archive = join(import.meta.dirname, '../../../haiercash/builtin-plugins/dsh-browser-cdp-1.21.5-hibuddy.1.tgz')
+  const paths = execFileSync('tar', ['-xOzf', archive, 'package/runtime/ego-linux/src/paths.mjs'])
+  const moduleUrl = `data:text/javascript;base64,${paths.toString('base64')}`
+  const stateDir = join(root, 'agent-browser', 'ego-lite-linux')
+  const browserFile = execFileSync(process.execPath, [
+    '--input-type=module', '--eval', `import { BROWSER_STATE_FILE } from '${moduleUrl}'; console.log(BROWSER_STATE_FILE)`,
+  ], { encoding: 'utf8', env: { ...process.env, EGO_LINUX_STATE_DIR: stateDir } })
+  expect(browserFile.trim()).toBe(join(stateDir, 'browser.json'))
+})
+
 it.each([
-  ['dsh-browser-cdp', '1.21.5'],
+  ['dsh-browser-cdp', '1.21.5-hibuddy.1'],
   ['hi-buddy-claude-kit', '0.1.0-alpha.20'],
   ['hi-buddy-session-pool-kit', '0.2.2'],
   ['hi-buddy-glossary-kit', '0.3.0-rc.2'],
