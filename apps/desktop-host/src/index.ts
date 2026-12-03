@@ -18,13 +18,14 @@ import { installDesktopQuitInspection } from './quit-inspection.ts'
 import { installPlatformSessionPublisher } from './platform-session.ts'
 import { installOfficeEngineResolution } from './office-engine.ts'
 import { installOperationDiagnostics } from './operation-diagnostics.ts'
+import { browserCdpStateDirectory } from './browser-cdp-state.ts'
 
 async function main(): Promise<void> {
   const runId = randomUUID() as PluginOperationRunId
   if (process.connected) process.send?.({ type: 'starting', runId }, (error) => { if (error !== null) console.error(error) })
   const runtimeDir = process.argv[2] as string
   const projectDir = process.argv[3] as string
-  if (process.platform === 'win32') process.env.EGO_LINUX_STATE_DIR = join(projectDir, 'agent-browser')
+  if (process.platform === 'win32') process.env.EGO_LINUX_STATE_DIR = browserCdpStateDirectory(projectDir)
   installOfficeEngineResolution(runtimeDir)
   const installAnchor = join(runtimeDir, 'node_modules', '@deepseek-ai', 'dsh', 'package.json')
   const profile = loadProfileDirectory('dsh', projectDir, installAnchor)
