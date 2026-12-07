@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-http-proxy",
-  "description": "Process-wide outbound HTTP proxy policy for HiBuddy: resolve it from the launch environment and install it as undici's global dispatcher",
+  "description": "Process-wide outbound HTTP proxy policy for AIdeaBuddy: resolve it from the launch environment and install it as undici's global dispatcher",
   "version": "0.2.2-rc.1",
   "publishConfig": {
     "access": "public"

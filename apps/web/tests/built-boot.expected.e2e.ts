@@ -56,25 +56,21 @@ function clientBuildValue(name: string): string | undefined {
   return value
 }
 
+it('renders AIdeaBuddy branding and build version from the built plugin graph', async () => {
+  mountAssembledApp()
+
+  await screen.findByText('AIdeaBuddy', { exact: true }, { timeout: 10_000 })
+  expect(document.querySelector('svg[viewBox="0 0 256 256"]')).not.toBeNull()
+  const version = clientBuildValue('DSH_CLIENT_VERSION')
+  if (version === undefined) throw new Error('client build record must carry DSH_CLIENT_VERSION')
+  expect(screen.getByText(version, { exact: true }).getAttribute('title')).toContain(version)
+})
+
 it('boots the built plugin graph and renders a fixture session end to end', async () => {
   mountAssembledApp()
 
   // The sidebar renders from the boot graph: every inject layer activated.
   const tree = await screen.findByRole('tree', { name: 'Sessions' }, { timeout: 10_000 })
-  if (clientBuildValue('DSH_CLIENT_BUILD_PROFILE') === 'official') {
-    expect(document.querySelector('svg[viewBox="26 0 156 24"]')).not.toBeNull()
-    expect(screen.queryByText('HiBuddy（内测版）')).toBeNull()
-  } else {
-    expect(document.querySelector('svg[viewBox="0 0 23.16 17.04"]')).not.toBeNull()
-    const version = clientBuildValue('DSH_CLIENT_VERSION')
-    if (version === undefined) throw new Error('default client build record must carry DSH_CLIENT_VERSION')
-    const commit = clientBuildValue('DSH_CLIENT_COMMIT_HASH')
-    const buildVersion = version
-      + (commit === undefined ? '' : `-${commit}`)
-      + (clientBuildValue('DSH_CLIENT_GIT_DIRTY') === 'true' ? '-dirty' : '')
-    screen.getByText('HiBuddy（内测版）')
-    screen.getByText(buildVersion)
-  }
   // The compact layout dropped group session counts; the fixture workspace
   // group row renders immediately with its sessions beneath it.
   const fixtureGroup = (await within(tree).findAllByText('fixture'))

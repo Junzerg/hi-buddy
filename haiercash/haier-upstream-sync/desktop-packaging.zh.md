@@ -1,5 +1,5 @@
 ---
-description: "Windows x64 和 Apple Silicon macOS 从同一版本记录构建当前确认的 HiBuddy 安装包。"
+description: "Windows x64 和 Apple Silicon macOS 从同一版本记录构建当前确认的 AIdeaBuddy 安装包。"
 ---
 
 # Desktop 打包交接

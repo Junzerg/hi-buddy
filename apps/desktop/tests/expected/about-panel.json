@@ -1,11 +1,11 @@
 {
   "darwin:en-US": {
     "menu": [
-      { "label": "About HiBuddy", "role": "about" },
+      { "label": "About AIdeaBuddy", "role": "about" },
       { "type": "separator" }
     ],
     "options": {
-      "applicationName": "HiBuddy",
+      "applicationName": "AIdeaBuddy",
       "applicationVersion": "1.0.0",
       "version": "",
       "copyright": "",
@@ -40,11 +40,11 @@
   },
   "win32:en-US": {
     "menu": [
-      { "label": "About HiBuddy" },
+      { "label": "About AIdeaBuddy" },
       { "type": "separator" }
     ],
     "options": {
-      "applicationName": "HiBuddy",
+      "applicationName": "AIdeaBuddy",
       "applicationVersion": "1.0.0",
       "version": "",
       "copyright": "",

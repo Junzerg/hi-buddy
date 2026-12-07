@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-session",
-  "description": "Event-sourced session store for HiBuddy",
+  "description": "Event-sourced session store for AIdeaBuddy",
   "version": "0.2.2-rc.1",
   "publishConfig": {
     "access": "public"

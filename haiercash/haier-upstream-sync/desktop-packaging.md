@@ -1,5 +1,5 @@
 ---
-description: "Build the current confirmed HiBuddy installers from one version record on Windows x64 and Apple Silicon macOS."
+description: "Build the current confirmed AIdeaBuddy installers from one version record on Windows x64 and Apple Silicon macOS."
 ---
 
 # Desktop packaging handoff

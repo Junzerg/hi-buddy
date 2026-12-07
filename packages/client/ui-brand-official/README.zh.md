@@ -1,5 +1,5 @@
 ---
-description: "面向所有构建的 Lingxi Office 矢量图案，用于侧栏与会话首页；供选择或替换品牌呈现的用户与维护者阅读。"
+description: "面向所有构建的海智伙伴 矢量图案，用于侧栏与会话首页；供选择或替换品牌呈现的用户与维护者阅读。"
 kind: "package-reference"
 ---
 
@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-本包让侧栏与会话首页显示 Lingxi Office 六瓣花标志，并在侧栏显示品牌名称。所有构建 profile 都会生效。品牌为 Lingxi Office 的部署应选择本包；使用其他品牌的部署应提供替代品牌包。本包不保留运行时状态，也不影响模型请求。
+本包让侧栏与会话首页显示海智伙伴的 H 标志，并在侧栏显示品牌名称。所有构建 profile 都会生效。品牌为海智伙伴的部署应选择本包；使用其他品牌的部署应提供替代品牌包。本包不保留运行时状态，也不影响模型请求。
 
 ## 目录
 
@@ -25,7 +25,7 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-在采用 Lingxi Office 品牌的部署中，将本插件挂载到浏览器插件名单。
+在采用海智伙伴 品牌的部署中，将本插件挂载到浏览器插件名单。
 
 ### 选择 profile
 
@@ -45,7 +45,7 @@ kind: "package-reference"
 
 侧栏填充作为一组感知声明的注册集安装；会话首屏在其声明组件存在时独立注册。声明撤回或插件释放时，相应注册都会撤回。浏览器侧位于 [`src/client/index.ts`](src/client/index.ts)，Node 侧是空的 Loader 入口。浏览器标题属于构建环境（`DSH_CLIENT_TITLE`），不属于 slot 系统。
 
-矢量母版位于 `artwork/mark.svg` 与 `artwork/name.svg`。在仓库根目录运行 `pnpm --filter @deepseek-ai/dsh-desktop run render:brand-assets`，即可重新生成桌面、安装器、欢迎页、favicon、Web 安装图标和 Client 几何资源。花朵采用六种纯色填充和平滑曲线，不包含位图描摹杂点。
+矢量母版位于 `artwork/mark.svg`、`artwork/name.svg`（英文）和 `artwork/name.zh.svg`（中文）。在仓库根目录运行 `pnpm --filter @deepseek-ai/dsh-desktop run render:brand-assets`，即可重新生成桌面、安装器、欢迎页、favicon、Web 安装图标和 Client 几何资源。
 
 </details>
 

@@ -1,4 +1,4 @@
-/** Render Web installation icons from the shared HiBuddy desktop artwork. */
+/** Render Web installation icons from the shared AIdeaBuddy desktop artwork. */
 
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'

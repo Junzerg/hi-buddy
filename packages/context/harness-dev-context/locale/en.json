@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "HiBuddy development context",
-    "description": "Give the model the HiBuddy source directory and Web URL without changing its system prompt."
+    "title": "AIdeaBuddy development context",
+    "description": "Give the model the AIdeaBuddy source directory and Web URL without changing its system prompt."
   }
 }

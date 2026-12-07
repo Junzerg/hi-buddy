@@ -1,5 +1,5 @@
 ---
-description: "分别在 Windows 和 Mac 打包 HiBuddy，手动传输发布包，并在内网服务器合并下载记录、验证与切换版本。"
+description: "分别在 Windows 和 Mac 打包 AIdeaBuddy，手动传输发布包，并在内网服务器合并下载记录、验证与切换版本。"
 ---
 
 # Windows 与 macOS 内网发布

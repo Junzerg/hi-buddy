@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-scope",
-  "description": "Scoped-context registration primitive (scope tags, scope-filtered event dispatch) for HiBuddy",
+  "description": "Scoped-context registration primitive (scope tags, scope-filtered event dispatch) for AIdeaBuddy",
   "version": "0.2.2-rc.1",
   "publishConfig": {
     "access": "public"

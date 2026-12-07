@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-tool-bash-persistent",
-  "description": "Model-facing owner-scoped persistent Bash tool backed by the HiBuddy PTY service",
+  "description": "Model-facing owner-scoped persistent Bash tool backed by the AIdeaBuddy PTY service",
   "version": "0.2.2-rc.1",
   "publishConfig": {
     "access": "public"

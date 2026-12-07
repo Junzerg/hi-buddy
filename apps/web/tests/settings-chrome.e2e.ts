@@ -928,7 +928,7 @@ describe('web e2e: settings modal and General preferences', () => {
     try {
       reload = page.reload({ waitUntil: 'domcontentloaded' })
       const boot = page.locator('[data-dsh-boot]')
-      await boot.getByText('HiBuddy', { exact: true }).waitFor({ timeout: 10_000 })
+      await boot.getByText('AIdeaBuddy', { exact: true }).waitFor({ timeout: 10_000 })
       expect(await boot.textContent()).not.toMatch(/harness|海智伙伴/i)
     } finally {
       bundles.resolve(undefined)

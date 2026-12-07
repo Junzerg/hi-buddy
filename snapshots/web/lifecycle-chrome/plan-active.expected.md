@@ -15,7 +15,7 @@
 - button "Account menu": More
 - banner:
   - button "Open right sidebar"
-- text: HiBuddy, here to help Local work agent platform · Consumer finance
+- text: AIdeaBuddy, here to help Local work agent platform · Consumer finance
 - button "Standard mode"
 - textbox "What can I help with today? @ add context, / skills and commands"
 - button "Add files or run commands"

@@ -1351,7 +1351,7 @@ async function main(): Promise<void> {
       ]) {
         execFile('reg.exe', ['add', entry.key, ...entry.value, '/t', 'REG_SZ', '/d', locale.messages.aboutProduct, '/f'],
           { windowsHide: true }, (error) => {
-            if (error) console.warn('Unable to update the HiBuddy protocol display name:', error)
+            if (error) console.warn('Unable to update the AIdeaBuddy protocol display name:', error)
           })
       }
     }

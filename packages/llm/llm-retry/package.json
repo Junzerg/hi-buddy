@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-llm-retry",
-  "description": "Provider-routed LLM request retry policy for HiBuddy",
+  "description": "Provider-routed LLM request retry policy for AIdeaBuddy",
   "version": "0.2.2-rc.1",
   "publishConfig": {
     "access": "public"

@@ -20,7 +20,7 @@
   - time: {{clock}}
 - status: Stopped
 - button "Stopped" [disabled]
-- text: HiBuddy {{clock}}
+- text: AIdeaBuddy {{clock}}
 - paragraph: partial
 - text: Stopped
 - button "Copy"
@@ -29,7 +29,7 @@
 - button "Copy"
 - status: Stopped
 - button "Stopped" [disabled]
-- text: HiBuddy {{clock}}
+- text: AIdeaBuddy {{clock}}
 - paragraph: partial
 - text: Stopped
 - button "Copy"
@@ -38,7 +38,7 @@
 - button "Copy"
 - status: Completed
 - button "Thinking"
-- text: HiBuddy Took {{duration}}
+- text: AIdeaBuddy Took {{duration}}
 - paragraph: Event sourcing is a pattern where all changes to an application's state are stored as an immutable, append-only sequence of events, rather than persisting only the current state, enabling full auditability, temporal queries, and event-driven architectures.
 - button "Copy"
 - button "Branch into a new conversation"

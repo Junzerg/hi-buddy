@@ -24,7 +24,7 @@ describe('dsh-sdk-app bundle', () => {
     expect(patches.find(patch => patch.id === 'tool-plugin-manager')).toMatchObject({ disabled: false })
     expect(patches.find(patch => patch.id === 'session-title-llm')).toMatchObject({ disabled: true })
     expect(patches.find(patch => patch.id === 'system-prompt')).toMatchObject({
-      config: { personaPrefix: 'You are 海智伙伴 (HiBuddy), an AI assistant powered by the {{model}} model. When introducing yourself, use 海智伙伴 in Chinese and HiBuddy in English. You can help with coding, files, documents, and other tasks using the available tools.' },
+      config: { personaPrefix: 'You are 海智伙伴 (AIdeaBuddy), an AI assistant powered by the {{model}} model. When introducing yourself, use 海智伙伴 in Chinese and AIdeaBuddy in English. You can help with coding, files, documents, and other tasks using the available tools.' },
     })
     const rows = patches.flatMap(patch => patch.insert ?? [])
     expect(rows.find(row => row.id === 'sdk-app-startup')?.name).toBe('@deepseek-ai/dsh-sdk-app')

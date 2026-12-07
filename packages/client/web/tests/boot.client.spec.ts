@@ -283,7 +283,7 @@ it('draws the shared boot page before Host injections and resumes without replac
     const page = container.querySelector('[data-dsh-boot]')
     const spinner = container.querySelector('[data-dsh-boot-spinner]')
     expect(spinner).not.toBeNull()
-    expect(container.textContent).not.toMatch(/HiBuddy|海智伙伴/)
+    expect(container.textContent).not.toMatch(/AIdeaBuddy|海智伙伴/)
     await Promise.resolve()
     expect(create).not.toHaveBeenCalled()
     expect(error).not.toHaveBeenCalled()

@@ -1,5 +1,5 @@
 ---
-description: "Lingxi Office vector artwork for the sidebar and conversation home in every build; for users and maintainers choosing or replacing brand presentation."
+description: "AIdeaBuddy vector artwork for the sidebar and conversation home in every build; for users and maintainers choosing or replacing brand presentation."
 kind: "package-reference"
 ---
 
@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-This package gives the sidebar and conversation home the Lingxi Office six-petal mark and places its name in the sidebar. It applies in every build profile. Choose it for deployments branded as Lingxi Office; deployments with another identity should provide a replacement brand package. It has no runtime state and does not affect model requests.
+This package gives the sidebar and conversation home the AIdeaBuddy H mark and places its name in the sidebar. It applies in every build profile. Choose it for deployments branded as AIdeaBuddy; deployments with another identity should provide a replacement brand package. It has no runtime state and does not affect model requests.
 
 ## Table of Contents
 
@@ -25,7 +25,7 @@ This package gives the sidebar and conversation home the Lingxi Office six-petal
 <a id="use-this-package"></a>
 ## Use this package
 
-Mount this plugin in the browser roster of a Lingxi Office deployment.
+Mount this plugin in the browser roster of an AIdeaBuddy deployment.
 
 ### Choosing the profile
 
@@ -45,7 +45,7 @@ A deployment with its own identity leaves this package out and composes another 
 
 The sidebar occupants install as one declaration-aware registration set; the conversation hero registers independently when its declaring component is present. Each registration withdraws with its declaration and on plugin disposal. The browser half is [`src/client/index.ts`](src/client/index.ts); the node half is an empty Loader seat. The browser title is a build-environment concern (`DSH_CLIENT_TITLE`), outside the slot system.
 
-The vector masters live in `artwork/mark.svg` and `artwork/name.svg`. Run `pnpm --filter @deepseek-ai/dsh-desktop run render:brand-assets` from the repository root to regenerate desktop, installer, welcome, favicon, Web installation, and Client geometry assets. The flower uses six solid fills and smooth curves without bitmap tracing noise.
+The vector masters live in `artwork/mark.svg`, `artwork/name.svg` (English), and `artwork/name.zh.svg` (Chinese). Run `pnpm --filter @deepseek-ai/dsh-desktop run render:brand-assets` from the repository root to regenerate desktop, installer, welcome, favicon, Web installation, and Client geometry assets.
 
 </details>
 

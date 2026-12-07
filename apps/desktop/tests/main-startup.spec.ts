@@ -501,7 +501,7 @@ describe('desktop main startup', () => {
       callback(null)
       const error = new Error('registry access denied')
       callback(error)
-      expect(console.warn).toHaveBeenCalledWith('Unable to update the HiBuddy protocol display name:', error)
+      expect(console.warn).toHaveBeenCalledWith('Unable to update the AIdeaBuddy protocol display name:', error)
     } else {
       expect(protocolCommand).not.toHaveBeenCalled()
     }
@@ -656,7 +656,7 @@ describe('desktop main startup', () => {
     await vi.advanceTimersByTimeAsync(0)
     const zh = locale === 'zh-CN'
     expect(harness.dialog.showMessageBox).toHaveBeenLastCalledWith(expect.objectContaining({
-      type: 'info', title: zh ? '关于 海智伙伴' : 'About HiBuddy', message: zh ? '海智伙伴' : 'HiBuddy',
+      type: 'info', title: zh ? '关于 海智伙伴' : 'About AIdeaBuddy', message: zh ? '海智伙伴' : 'AIdeaBuddy',
       detail: zh ? '版本 V1.0.0' : 'Version V1.0.0', buttons: [zh ? '确定' : 'OK'], cancelId: 0,
     }))
     // A dialog that cannot open is logged, not surfaced as an unhandled rejection.

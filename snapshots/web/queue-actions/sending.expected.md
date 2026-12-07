@@ -11,7 +11,7 @@
     - tab "Trajectory"
 - text: Reply with a one-sentence description of event sourcing, then stop. {{clock}}
 - button "Copy"
-- text: HiBuddy Running…
+- text: AIdeaBuddy Running…
 - paragraph: partial
 - status: Thinking
 - text: Thinking for {{duration}} ···

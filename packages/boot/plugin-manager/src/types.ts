@@ -25,12 +25,12 @@ declare module '@deepseek-ai/dsh-typert-protocol' {
 /** Reasons a profile control cannot modify its target. */
 export type ReadOnlyReason = 'management-required' | 'unaddressable'
 
-/** A package whose declared HiBuddy requirements reject the running HiBuddy version, without an exemption for the exact pair. */
+/** A package whose declared AIdeaBuddy requirements reject the running AIdeaBuddy version, without an exemption for the exact pair. */
 export interface IncompatiblePlugin {
   name: string
   version: string
   runtimeVersion: string
-  /** Only the requirements the running version does not satisfy, keyed `engines.dsh` or by HiBuddy peer package name. */
+  /** Only the requirements the running version does not satisfy, keyed `engines.dsh` or by AIdeaBuddy peer package name. */
   requirements: Record<string, string>
 }
 
@@ -38,13 +38,13 @@ export interface IncompatiblePlugin {
 export interface ManagementError {
   code: ReadOnlyReason | 'unknown-plugin' | 'invalid-spec' | 'already-installed' | 'ambiguous-install' | 'not-bundle' | 'not-removable' | 'stop-profile' | 'bundle-in-use' | 'stale-approval' | 'incompatible-version' | 'unsupported-platform' | 'operation-error'
   diagnostic?: string
-  /** Present with `incompatible-version`: the packages the running HiBuddy version rejects. */
+  /** Present with `incompatible-version`: the packages the running AIdeaBuddy version rejects. */
   incompatible?: IncompatiblePlugin[]
 }
 
 /**
  * Why a change waits for the next start: `no-hmr` profiles apply changes only at startup; `package-moved` changes map an
- * installed package to another directory without removing it first, or change or locally override a package the HiBuddy
+ * installed package to another directory without removing it first, or change or locally override a package the AIdeaBuddy
  * installation provides; `host-module` changes reach
  * modules the running process itself imports; `unmanaged-plugin` changes reach a plugin running outside a Loader entry;
  * `module-comparison` means loaded modules could not be compared with disk.
@@ -152,7 +152,7 @@ export interface PackageResult {
    * its failure is read as rather than a status the process returned.
    */
   timedOut?: boolean
-  /** Present when a compatibility check refused the run: the packages the running HiBuddy version rejects. */
+  /** Present when a compatibility check refused the run: the packages the running AIdeaBuddy version rejects. */
   incompatible?: IncompatiblePlugin[]
 }
 
@@ -273,7 +273,7 @@ export interface PluginVersion {
   readonly deprecated?: string
   /** Whether the version declares a `dsh.bundle`; a version that does not cannot replace a bundle. */
   readonly bundle: boolean
-  /** Present when `engines.dsh` or HiBuddy peers reject the running HiBuddy version without an exemption for the exact pair. */
+  /** Present when `engines.dsh` or AIdeaBuddy peers reject the running AIdeaBuddy version without an exemption for the exact pair. */
   readonly incompatible?: IncompatiblePlugin
 }
 

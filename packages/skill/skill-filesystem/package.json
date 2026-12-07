@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-skill-filesystem",
-  "description": "Local filesystem skill provider for HiBuddy",
+  "description": "Local filesystem skill provider for AIdeaBuddy",
   "version": "0.2.2-rc.1",
   "publishConfig": {
     "access": "public"

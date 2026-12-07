@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-attachment",
-  "description": "Durable immutable attachment storage seam for HiBuddy",
+  "description": "Durable immutable attachment storage seam for AIdeaBuddy",
   "version": "0.2.2-rc.1",
   "publishConfig": {
     "access": "public"

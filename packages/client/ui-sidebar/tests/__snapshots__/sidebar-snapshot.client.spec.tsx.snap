@@ -61,7 +61,7 @@ exports[`sidebar shell snapshots > renders the expanded column (wordmark, capsul
                   <span
                     class="localBuildTitle"
                   >
-                    HiBuddy（内测版）
+                    AIdeaBuddy（内测版）
                   </span>
                 </span>
               </div>
@@ -641,7 +641,7 @@ exports[`sidebar shell snapshots > renders the fixed Windows sidebar > windows e
                   <span
                     class="localBuildTitle"
                   >
-                    HiBuddy（内测版）
+                    AIdeaBuddy（内测版）
                   </span>
                 </span>
               </div>

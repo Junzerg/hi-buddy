@@ -3,29 +3,29 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/skill-badge/README.md
 /:
-  en: 4c2e1c2aa8076863
-  zh: 8c5e618d8d411dee
+  en: 802b7669318e1adb
+  zh: 927de4ba87f6c9f2
 /deepseek-ai-dsh-skill-badge:
   en: 2e49dd1b621b834d
   zh: 1eb37e3b23098c77
 /deepseek-ai-dsh-skill-badge/summary:
-  en: 882abce915e637ab
-  zh: 1fe1609ede517e75
+  en: 756fe6181a18b95c
+  zh: 5f86ac5fdafe2c52
 /deepseek-ai-dsh-skill-badge/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
 /deepseek-ai-dsh-skill-badge/use-this-package:
-  en: 6758f89c9c955abf
-  zh: f85f62c2d5d458cb
+  en: 1e738f5e6cbc3b25
+  zh: dab95ceb962e99cb
 /deepseek-ai-dsh-skill-badge/use-this-package/when-to-choose-it:
-  en: 596dc959df070e29
-  zh: f0f8ae7a6a974e4c
+  en: 25f91a7db80f148b
+  zh: 9e5505b40876aa99
 /deepseek-ai-dsh-skill-badge/use-this-package/enable-the-plugin:
   en: e0265f1bac4da084
   zh: b92b0478250782b3
 /deepseek-ai-dsh-skill-badge/use-this-package/what-the-badge-skill-provides:
-  en: 647bd88105c056d6
-  zh: 3acbdb90923c5da2
+  en: 0db2b5a5a39695b4
+  zh: 2679edc8fa702460
 /deepseek-ai-dsh-skill-badge/use-this-package/observable-success-and-failures:
   en: dd749b384f657fa8
   zh: d2ab3f5adf29bd33

@@ -28,7 +28,7 @@
 Usage: dsh [--profile] <name> [options] [app-args...]
        dsh plugin --profile <name> <pnpm-args...>
 
-dsh: boot a HiBuddy profile — an ordered stack of plugin-bundle patch layers
+dsh: boot an AIdeaBuddy profile — an ordered stack of plugin-bundle patch layers
 under your own overrides.
 
 Arguments:
@@ -144,7 +144,7 @@ Examples:
 ```text
 Usage: dsh --profile sdk [options]
 
-Serve HiBuddy SDK clients over stdio JSON-RPC.
+Serve AIdeaBuddy SDK clients over stdio JSON-RPC.
 
 Options:
   -h, --help  show this help
@@ -162,7 +162,7 @@ Example:
 ```text
 Usage: dsh --profile sdk-minimal [options]
 
-Serve HiBuddy SDK clients over stdio JSON-RPC.
+Serve AIdeaBuddy SDK clients over stdio JSON-RPC.
 
 Options:
   -h, --help  show this help
@@ -180,7 +180,7 @@ Example:
 ```text
 Usage: dsh --profile web [options]
 
-Serve the HiBuddy browser UI.
+Serve the AIdeaBuddy browser UI.
 
 Options:
   --host <host>                  bind address: one concrete IPv4 or IPv6 literal

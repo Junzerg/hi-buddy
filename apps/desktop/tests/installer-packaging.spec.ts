@@ -89,9 +89,11 @@ describe('installer preparation preserves application dependencies', () => {
       })
       const appInfo = new AppInfo(metadataPackager, undefined)
       expect(appInfo.companyName).toBe('HaierCash')
-      expect(appInfo.copyright).toBe(`Copyright © ${new Date().getFullYear()} HiBuddy`)
+      expect(appInfo.productName).toBe('AIdeaBuddy')
+      expect(appInfo.productFilename).toBe('HiBuddy')
+      expect(appInfo.copyright).toBe(`Copyright © ${new Date().getFullYear()} AIdeaBuddy`)
       if (platform === 'win32') {
-        expect(expandMacro(config.nsis.uninstallDisplayName, null, appInfo, {}, false)).toBe('HiBuddy')
+        expect(expandMacro(config.nsis.uninstallDisplayName, null, appInfo, {}, false)).toBe('AIdeaBuddy')
         expect(config.nsis.installerLanguages).toEqual(readInstallerLocales().map(locale => locale.id))
       }
       const aboutIcon = config.extraResources.find(resource => resource.to === 'icon.png')

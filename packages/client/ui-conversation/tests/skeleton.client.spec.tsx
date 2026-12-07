@@ -424,7 +424,7 @@ describe('Hero chrome', () => {
 
   it('renders the English subtitle through the hero locale seat', () => {
     const view = render(<HeroShell t={makeTranslate(en, commonEn)} />)
-    expect(view.getByText('HiBuddy, here to help')).toBeTruthy()
+    expect(view.getByText('AIdeaBuddy, here to help')).toBeTruthy()
     expect(view.getByText('Local work agent platform · Consumer finance')).toBeTruthy()
   })
 })

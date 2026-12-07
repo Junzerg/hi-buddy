@@ -2,9 +2,9 @@
 export const en = {
   install: 'Browse other plugins',
   create: 'Create your plugin',
-  'createPrompt.sidebar': 'Create a HiBuddy plugin with a left sidebar entry.',
-  'createPrompt.conversation': 'Create a HiBuddy conversation view plugin.',
-  'createPrompt.rightbar': 'Create a HiBuddy plugin with a right sidebar entry.',
+  'createPrompt.sidebar': 'Create an AIdeaBuddy plugin with a left sidebar entry.',
+  'createPrompt.conversation': 'Create an AIdeaBuddy conversation view plugin.',
+  'createPrompt.rightbar': 'Create an AIdeaBuddy plugin with a right sidebar entry.',
 } as const
 
 /** Chinese counterpart of the entry-customization dictionary. */

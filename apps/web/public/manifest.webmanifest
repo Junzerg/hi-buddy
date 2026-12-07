@@ -1,6 +1,6 @@
 {
-  "name": "HiBuddy",
-  "short_name": "HiBuddy",
+  "name": "AIdeaBuddy",
+  "short_name": "AIdeaBuddy",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

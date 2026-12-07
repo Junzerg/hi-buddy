@@ -33,12 +33,12 @@ describe('DocumentTitle', () => {
   it('projects a durable title and restores the product title', () => {
     const { sessionId, sessions, props } = titleSources()
     document.title = 'stale title'
-    const mounted = render(<DocumentTitle {...props} productTitle="HiBuddy" />)
-    expect(document.title).toBe('HiBuddy')
+    const mounted = render(<DocumentTitle {...props} productTitle="AIdeaBuddy" />)
+    expect(document.title).toBe('AIdeaBuddy')
     act(() => { sessions.update((state) => { state.byId[sessionId]!.title = 'First title' }) })
-    expect(document.title).toBe('First title — HiBuddy')
+    expect(document.title).toBe('First title — AIdeaBuddy')
     act(() => { sessions.update((state) => { state.byId[sessionId]!.title = 'Revised title' }) })
-    expect(document.title).toBe('Revised title — HiBuddy')
+    expect(document.title).toBe('Revised title — AIdeaBuddy')
     act(() => {
       const state = sessions.getSnapshot()
       sessions.set({
@@ -46,18 +46,18 @@ describe('DocumentTitle', () => {
         byId: { ...state.byId, [sessionId]: { ...state.byId[sessionId]!, retainedBy: {} } },
       })
     })
-    expect(document.title).toBe('HiBuddy')
+    expect(document.title).toBe('AIdeaBuddy')
     mounted.unmount()
-    expect(document.title).toBe('HiBuddy')
+    expect(document.title).toBe('AIdeaBuddy')
   })
 
   it('uses the localized product title supplied by the frame', () => {
     const { sessionId, sessions, props } = titleSources()
     sessions.update((state) => { state.byId[sessionId]!.title = 'First title' })
-    const mounted = render(<DocumentTitle {...props} productTitle="HiBuddy（内测版）" />)
-    expect(document.title).toBe('First title — HiBuddy（内测版）')
+    const mounted = render(<DocumentTitle {...props} productTitle="AIdeaBuddy（内测版）" />)
+    expect(document.title).toBe('First title — AIdeaBuddy（内测版）')
     mounted.unmount()
-    expect(document.title).toBe('HiBuddy（内测版）')
+    expect(document.title).toBe('AIdeaBuddy（内测版）')
   })
 
   it('keeps the product title across global panels and restores the latest Session title on return', () => {

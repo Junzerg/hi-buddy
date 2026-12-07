@@ -14,7 +14,7 @@
 - button "Continuing goal {{clock}}":
   - text: Continuing goal
   - time: {{clock}}
-- text: HiBuddy Running…
+- text: AIdeaBuddy Running…
 - paragraph: partial
 - status: Thinking
 - text: Thinking for {{duration}} ···

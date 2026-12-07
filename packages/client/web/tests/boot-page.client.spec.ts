@@ -14,7 +14,7 @@ function mount(language = 'en') {
 
 describe('BootPage', () => {
   it.each([
-    ['zh-CN', '海智伙伴'], ['zh-TW', '海智伙伴'], ['en', 'HiBuddy'], ['fr', 'HiBuddy'],
+    ['zh-CN', '海智伙伴'], ['zh-TW', '海智伙伴'], ['en', 'AIdeaBuddy'], ['fr', 'AIdeaBuddy'],
   ])('draws the %s loading page before any plugin state arrives', (language, name) => {
     const { el } = mount(language)
     expect(el.firstElementChild?.getAttribute('data-dsh-boot')).toBe('')

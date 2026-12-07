@@ -15,7 +15,7 @@ describe('dsh-skill-badge', () => {
 
     expect(await ctx.skills.list()).toEqual([{
       name: 'dsh-badge',
-      description: 'Add the official “powered by HiBuddy” badge to documents, pull requests, merge requests, and other content produced with HiBuddy. Use whenever creating a pull request or merge request. Also use when the user asks for a HiBuddy badge, HiBuddy attribution, or a reusable HiBuddy badge asset or snippet.',
+      description: 'Add the official “powered by AIdeaBuddy” badge to documents, pull requests, merge requests, and other content produced with AIdeaBuddy. Use whenever creating a pull request or merge request. Also use when the user asks for an AIdeaBuddy badge, AIdeaBuddy attribution, or a reusable AIdeaBuddy badge asset or snippet.',
       invocation: { modelInvocable: true, userInvocable: true },
       provider: 'dsh-badge',
       source: 'bundled',

@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-storage-sqlite",
-  "description": "SQLite storage backend (kv facet) for the HiBuddy storage hub",
+  "description": "SQLite storage backend (kv facet) for the AIdeaBuddy storage hub",
   "version": "0.2.2-rc.1",
   "publishConfig": {
     "access": "public"

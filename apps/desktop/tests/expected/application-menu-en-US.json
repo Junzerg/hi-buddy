@@ -4,7 +4,7 @@
   },
   {
     "role": "hide",
-    "label": "Hide HiBuddy"
+    "label": "Hide AIdeaBuddy"
   },
   {
     "role": "hideOthers",
@@ -16,6 +16,6 @@
   },
   {
     "role": "quit",
-    "label": "Quit HiBuddy"
+    "label": "Quit AIdeaBuddy"
   }
 ]

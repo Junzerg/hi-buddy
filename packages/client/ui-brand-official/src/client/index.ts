@@ -1,4 +1,4 @@
-/** HiBuddy occupants for the generic browser-brand slots. */
+/** AIdeaBuddy occupants for the generic browser-brand slots. */
 import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
@@ -8,7 +8,7 @@ import { OfficialBrandMark, OfficialBrandName } from './Brand.tsx'
 export const inject = ['slots']
 
 /**
- * Fill sidebar brand slots with the Lingxi vector artwork.
+ * Fill sidebar brand slots with the AIdeaBuddy vector artwork.
  * @param ctx - Client root context.
  */
 export function apply(ctx: ClientContext): void {

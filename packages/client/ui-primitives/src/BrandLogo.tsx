@@ -3,7 +3,7 @@ import type { IconProps } from './icons/props.ts'
 import { BRAND_PATH, BRAND_GRADIENT, BRAND_VIEWBOX } from './brand-artwork.ts'
 
 /**
- * Render the designer-supplied HiBuddy mark on a transparent canvas.
+ * Render the designer-supplied AIdeaBuddy mark on a transparent canvas.
  * @param props - Requested width and optional layout class.
  * @returns Decorative brand artwork at its native aspect ratio.
  */

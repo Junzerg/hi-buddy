@@ -150,7 +150,7 @@ const SDK_ASSERTIONS: Readonly<Record<string, SdkAssertions>> = {
     expectedFinalResponse: 'SDK snapshot OK',
     runtimeContext: {
       includes: ['Current working directory:'],
-      excludes: ['Current HiBuddy implementation checkout:', 'Current HiBuddy Web GUI URL:'],
+      excludes: ['Current AIdeaBuddy implementation checkout:', 'Current AIdeaBuddy Web GUI URL:'],
     },
   },
   'desktop-ptc-context': { expectedFinalResponse: 'SDK snapshot OK' },

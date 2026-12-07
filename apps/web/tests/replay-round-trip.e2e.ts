@@ -225,7 +225,7 @@ describe('web e2e: fresh round trip through the real assembly', () => {
     const system = systemPromptText(agent.session)
     if (system === undefined) throw new Error('the settled Web request has no system prompt')
     const paragraphs = system.split('\n\n')
-    expect(paragraphs[0]).toBe('You are 海智伙伴 (HiBuddy), a coding agent powered by the deepseek-v4-flash model. When introducing yourself, use 海智伙伴 in Chinese and HiBuddy in English.')
+    expect(paragraphs[0]).toBe('You are 海智伙伴 (AIdeaBuddy), a coding agent powered by the deepseek-v4-flash model. When introducing yourself, use 海智伙伴 in Chinese and AIdeaBuddy in English.')
     expect(system).not.toContain('You are an AI agent powered by DeepSeek Harness.')
     const cwd = agent.session.header.cwd
     if (cwd === undefined) throw new Error('the Web session has no working directory')
@@ -234,7 +234,7 @@ describe('web e2e: fresh round trip through the real assembly', () => {
       .flatMap(message => message.content.flatMap(block => block.type === 'text' ? [block.text] : []))
     expect(userText.some(text => text.includes(`Current working directory: ${JSON.stringify(cwd)}.`))).toBe(true)
     expect(system).not.toContain(scaffold.baseUrl)
-    expect(userText.some(text => text.includes(`Current HiBuddy Web GUI URL: ${JSON.stringify(scaffold.baseUrl)}.`))).toBe(true)
+    expect(userText.some(text => text.includes(`Current AIdeaBuddy Web GUI URL: ${JSON.stringify(scaffold.baseUrl)}.`))).toBe(true)
     const suffix = paragraphs.slice(-2).join('\n\n')
       .split(REPO_ROOT).join('{{sourceRoot}}')
       .split(join(scaffold.workspaceCwd, 'workspace')).join('{{cwd}}')

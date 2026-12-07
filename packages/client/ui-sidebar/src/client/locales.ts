@@ -40,7 +40,7 @@ export type SidebarKey = keyof typeof zh
 
 /** English dictionary, checked complete against the zh key set. */
 export const en = {
-  'brand.name': 'HiBuddy',
+  'brand.name': 'AIdeaBuddy',
   'session.new': 'New task',
   'session.new.label': 'New task',
   'topbar.search': 'Search',
@@ -65,7 +65,7 @@ export const en = {
   'library.title': 'Library · Planned',
   'library.description': 'The library is planned to bring your reference materials and task outputs together.',
   'assistant.title': 'Assistant (remote tasks) · Coming soon',
-  'assistant.description': 'Send a message via IM to have HiBuddy on your cloud desktop run the task and return the results. This feature is not available in the first version.',
+  'assistant.description': 'Send a message via IM to have AIdeaBuddy on your cloud desktop run the task and return the results. This feature is not available in the first version.',
   'project.title': 'Project workspace · Planned for version 2',
   'project.description': 'Projects bring instructions, experts, skills, and materials together. Tasks started in a project inherit its shared configuration. Planned for version 2.',
   'more.title': 'More · Coming soon',

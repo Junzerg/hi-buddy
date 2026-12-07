@@ -1,5 +1,5 @@
 ---
-description: "Build HiBuddy separately on Windows and Mac, transfer release archives manually, and merge, verify, and switch releases on the intranet server."
+description: "Build AIdeaBuddy separately on Windows and Mac, transfer release archives manually, and merge, verify, and switch releases on the intranet server."
 ---
 
 # Windows and macOS intranet releases

@@ -15,7 +15,7 @@ it.each(['standard', 'ptc', 'cordis', 'minimal'])('keeps the %s preset self-intr
   }[]
   const persona = patch[0]?.insert[0]?.config.plugins.find(plugin => plugin.id === 'persona')?.config
   const role = preset === 'minimal' ? 'a helpful software engineer assistant' : 'a coding agent powered by the {{model}} model'
-  expect(persona?.prefix).toBe(`You are 海智伙伴 (HiBuddy), ${role}. When introducing yourself, use 海智伙伴 in Chinese and HiBuddy in English.`)
+  expect(persona?.prefix).toBe(`You are 海智伙伴 (AIdeaBuddy), ${role}. When introducing yourself, use 海智伙伴 in Chinese and AIdeaBuddy in English.`)
   expect(persona?.complete ?? false).toBe(preset === 'minimal')
 })
 
@@ -34,7 +34,7 @@ it.each(['web-app', 'headless', 'sdk-app', 'acp-app'])('assembles the shipped %s
     ctx.systemPrompt.variable('model', () => 'test-model')
     const assembly = await ctx.systemPrompt.assemble()
     expect(assembly.sections.some(section => section.name === 'harness:identity')).toBe(false)
-    expect(renderPrompt(assembly)).toBe('You are 海智伙伴 (HiBuddy), an AI assistant powered by the test-model model. When introducing yourself, use 海智伙伴 in Chinese and HiBuddy in English. You can help with coding, files, documents, and other tasks using the available tools.')
+    expect(renderPrompt(assembly)).toBe('You are 海智伙伴 (AIdeaBuddy), an AI assistant powered by the test-model model. When introducing yourself, use 海智伙伴 in Chinese and AIdeaBuddy in English. You can help with coding, files, documents, and other tasks using the available tools.')
   } finally {
     await ctx.fiber.dispose()
     rmSync(dir, { recursive: true, force: true })

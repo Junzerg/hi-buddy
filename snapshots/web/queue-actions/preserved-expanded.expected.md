@@ -13,7 +13,7 @@
 - button "Copy"
 - status: Stopped
 - button "Stopped" [disabled]
-- text: HiBuddy {{clock}}
+- text: AIdeaBuddy {{clock}}
 - paragraph: partial
 - text: Stopped
 - button "Copy"

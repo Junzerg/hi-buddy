@@ -6,7 +6,9 @@ export interface DesktopElectronBuilderConfig {
   readonly electronLanguages: readonly ['en', 'zh-CN']
   readonly copyright: string
   readonly artifactName: string
-  readonly protocols: readonly [{ readonly name: 'HiBuddy'; readonly schemes: readonly ['dsh'] }]
+  readonly productName: string
+  readonly executableName: string
+  readonly protocols: readonly [{ readonly name: 'AIdeaBuddy'; readonly schemes: readonly ['dsh'] }]
   readonly directories: {
     readonly output: string
   }

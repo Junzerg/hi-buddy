@@ -29,7 +29,7 @@ description: "上游同步时需要保留的公司行为、代码入口与验收
 
 | 编号 | 保留要求 | 代码入口 | 验收方式 |
 |---|---|---|---|
-| HAIER-001 | HiBuddy／海智伙伴名称、公司图形资源与“内测版”构建标记。 | [桌面文案](../../apps/desktop/src/locale.ts)、[Web 品牌](../../packages/client/ui-brand-official/src/client/index.ts) | 检查两种支持语言下的启动页、窗口及菜单、账号、安装器和更新界面。 |
+| HAIER-001 | AIdeaBuddy／海智伙伴名称、公司图形资源与“内测版”构建标记。 | [桌面文案](../../apps/desktop/src/locale.ts)、[Web 品牌](../../packages/client/ui-brand-official/src/client/index.ts) | 检查两种支持语言下的启动页、窗口及菜单、账号、安装器和更新界面。 |
 | HAIER-002 | 公司三栏布局、中间顶栏与整体视觉风格，允许评估上游窄屏改进。 | [布局框架](../../packages/client/ui-layout/src/client/AppFrame.tsx) | 检查空白页和会话页、折叠展开、尺寸调整与窄窗口；上游新增操作仍有入口。 |
 | HAIER-003 | 公司聊天区与输入区的呈现风格，以及持续接入上游会话和任务能力的原则。 | [会话区](../../packages/client/ui-conversation/src/client/skeleton/ConversationSession.tsx)、[输入区](../../packages/client/ui-conversation/src/client/skeleton/InputBar.tsx) | 验证发送、排队、取消与继续，检查工具结果及长会话。 |
 | HAIER-004 | 公司 IAM 强制登录与公司账号身份持久化。 | [登录标记](../../packages/client/ui-settings-account/src/login-config.ts)、[公司适配器](../../packages/credentials/deepseek-account-platform/src/company.ts)、[账号菜单](../../packages/client/ui-settings-account/src/client/AccountMenu.tsx) | 在强制登录模式下验证登录前工作区访问、成功登录、失败重试、重启和退出登录。 |

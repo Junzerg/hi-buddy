@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write haiercash/haier-upstream-sync/desktop-packaging.md
 /:
-  en: b77015658b0d7ee0
-  zh: 8f72336aa3770ce4
+  en: 96c6c50bf066768d
+  zh: 292b1ebe6438b71b
 /desktop-packaging-handoff:
   en: ae742502dee5f142
   zh: 49a388056c91b6cf

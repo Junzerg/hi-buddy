@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-tool-cordis",
-  "description": "Read-only runtime API inspection for HiBuddy plugin development",
+  "description": "Read-only runtime API inspection for AIdeaBuddy plugin development",
   "version": "0.2.2-rc.1",
   "publishConfig": {
     "access": "public"

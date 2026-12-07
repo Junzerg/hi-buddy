@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-session-turn-outline",
-  "description": "Whole-log turn outline projection (turnOutline) for HiBuddy",
+  "description": "Whole-log turn outline projection (turnOutline) for AIdeaBuddy",
   "version": "0.2.2-rc.1",
   "publishConfig": {
     "access": "public"

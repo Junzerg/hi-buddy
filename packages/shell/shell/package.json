@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-shell",
-  "description": "Abstract bash executor seam (ctx.shell) for HiBuddy",
+  "description": "Abstract bash executor seam (ctx.shell) for AIdeaBuddy",
   "version": "0.2.2-rc.1",
   "publishConfig": {
     "access": "public"
