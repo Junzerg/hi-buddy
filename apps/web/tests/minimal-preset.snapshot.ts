@@ -134,7 +134,7 @@ describe('minimal agent preset', () => {
         "bash": "PERSISTED:{{cwd}}/persistent-state
       [Command finished with exit code 0]",
         "goalCommand": false,
-        "prompt": "You are a helpful software engineer assistant.",
+        "prompt": "You are 海智伙伴 (HiBuddy), a helpful software engineer assistant. When introducing yourself, use 海智伙伴 in Chinese and HiBuddy in English.",
         "tools": [
           "bash",
           "read_image",

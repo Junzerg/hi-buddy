@@ -9,6 +9,16 @@ import SystemPrompt, { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
 import { load, dump } from 'js-yaml'
 import { expect, it } from 'vitest'
 
+it.each(['standard', 'ptc', 'cordis', 'minimal'])('keeps the %s preset self-introduction branded', (preset) => {
+  const patch = load(readFileSync(new URL(`../presets/${preset}.patch.yml`, import.meta.url), 'utf8'), { schema: entryListSchema }) as {
+    insert: { config: { plugins: { id: string; config?: { prefix?: string; complete?: boolean } }[] } }[]
+  }[]
+  const persona = patch[0]?.insert[0]?.config.plugins.find(plugin => plugin.id === 'persona')?.config
+  const role = preset === 'minimal' ? 'a helpful software engineer assistant' : 'a coding agent powered by the {{model}} model'
+  expect(persona?.prefix).toBe(`You are 海智伙伴 (HiBuddy), ${role}. When introducing yourself, use 海智伙伴 in Chinese and HiBuddy in English.`)
+  expect(persona?.complete ?? false).toBe(preset === 'minimal')
+})
+
 it.each(['web-app', 'headless', 'sdk-app', 'acp-app'])('assembles the shipped %s product identity through Loader', async (bundle) => {
   const rows = load(readFileSync(new URL(`../../${bundle}/cordis.patch.yml`, import.meta.url), 'utf8'), { schema: entryListSchema }) as { id: string; config?: object }[]
   const config = rows.find(row => row.id === 'system-prompt')!.config
