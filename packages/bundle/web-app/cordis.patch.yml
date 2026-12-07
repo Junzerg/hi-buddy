@@ -46,21 +46,6 @@
     - id: doclib
       name: '@local/dsh-plugin-doclib'
 
-    - id: dsh-browser-cdp
-      name: dsh-browser-cdp
-      disabled: !!js "ctx.get('profileContext')?.name !== 'desktop' || process.platform !== 'win32'"
-      config:
-        cdpMode: local
-        captureBackend: cdp
-        remoteEnabled: false
-        toolExtended: false
-        toolEscape: false
-        toolJudge: false
-
-    - id: dsh-browser-cdp-skill
-      name: dsh-browser-cdp/skill
-      disabled: !!js "ctx.get('profileContext')?.name !== 'desktop' || process.platform !== 'win32'"
-
     - id: session-pool
       name: hi-buddy-session-pool-kit
       disabled: true

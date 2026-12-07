@@ -178,7 +178,7 @@ it('keeps built-in archive package names unique and matches the host dependency 
   }
   const pinned = Object.entries(host.dependencies).filter(([, specifier]) =>
     specifier.startsWith('file:../../../haiercash/builtin-plugins/'))
-  expect(pinned).toHaveLength(4)
+  expect(pinned).toHaveLength(3)
   for (const [name, specifier] of pinned) expect(archives.get(name)).toBe(basename(specifier))
 })
 
@@ -192,26 +192,12 @@ it('ships the document-library workspace client in its built-in archive', () => 
   expect(archived).toEqual(readFileSync(join(source, 'client.js')))
 })
 
-it('makes the bundled Agent browser write to the desktop cast worker state directory', () => {
-  const root = mkdtempSync(join(tmpdir(), 'desktop-browser-cdp-'))
-  onTestFinished(() => { rmSync(root, { recursive: true, force: true }) })
-  const archive = join(import.meta.dirname, '../../../haiercash/builtin-plugins/dsh-browser-cdp-1.21.5-hibuddy.1.tgz')
-  const paths = execFileSync('tar', ['-xOzf', archive, 'package/runtime/ego-linux/src/paths.mjs'])
-  const moduleUrl = `data:text/javascript;base64,${paths.toString('base64')}`
-  const stateDir = join(root, 'agent-browser', 'ego-lite-linux')
-  const browserFile = execFileSync(process.execPath, [
-    '--input-type=module', '--eval', `import { BROWSER_STATE_FILE } from '${moduleUrl}'; console.log(BROWSER_STATE_FILE)`,
-  ], { encoding: 'utf8', env: { ...process.env, EGO_LINUX_STATE_DIR: stateDir } })
-  expect(browserFile.trim()).toBe(join(stateDir, 'browser.json'))
-})
-
 it.each([
-  ['dsh-browser-cdp', '1.21.5-hibuddy.1'],
   ['hi-buddy-claude-kit', '0.1.0-alpha.20'],
   ['hi-buddy-session-pool-kit', '0.2.2'],
   ['hi-buddy-glossary-kit', '0.3.0-rc.2'],
   ['local-dsh-plugin-doclib', '0.1.1'],
-])('ships %s and resolves its dependencies from the local package set', (name, version) => {
+])('ships %s and resolves its peers from the local package set', (name, version) => {
   const root = mkdtempSync(join(tmpdir(), 'desktop-kit-packages-'))
   onTestFinished(() => { rmSync(root, { recursive: true, force: true }) })
   const inputs = join(root, 'inputs')
@@ -219,16 +205,15 @@ it.each([
   const kitPath = join(import.meta.dirname, `../../../haiercash/builtin-plugins/${name}-${version}.tgz`)
   const kit = JSON.parse(execFileSync('tar', ['-xOzf', kitPath, 'package/package.json'], { encoding: 'utf8' })) as {
     name: string
-    dependencies?: Record<string, string>
     peerDependencies?: Record<string, string>
   }
   const manifests: Record<string, Record<string, unknown>> = {
     '@deepseek-ai/dsh': { dependencies: { [kit.name]: version } },
     '@deepseek-ai/dsh-desktop-host': {},
-    ...Object.fromEntries(Object.keys({ ...kit.dependencies, ...kit.peerDependencies }).map(name => [name, {}])),
+    ...Object.fromEntries(Object.keys(kit.peerDependencies ?? {}).map(name => [name, {}])),
   }
   for (const [name, fields] of Object.entries(manifests)) {
-    const stem = name.replace('@deepseek-ai/', '').replace(/^@/u, '').replace('/', '-')
+    const stem = name.replace('@deepseek-ai/', '')
     const folder = join(root, stem, 'package')
     mkdirSync(folder, { recursive: true })
     writeFileSync(join(folder, 'package.json'), JSON.stringify({ name, version: '0.2.2-rc.1', ...fields }))
