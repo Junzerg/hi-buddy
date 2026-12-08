@@ -1,6 +1,6 @@
 {
   "version": "0.2.2-rc.1.20261208.1",
-  "sourceCommit": "103b6b2217cb5e76c313b45e8924396f8bad9dd3",
+  "sourceCommit": "b574ee9bafecf827858e70fbae14cb6991162a50",
   "sourceBranch": "dev/junzerg",
   "status": "prepared",
   "notes": "The operator confirmed that 0.2.2-rc.1.20261203.1 and 0.2.2-rc.1.20261203.2 did not pass acceptance and were not published. Do not reuse their artifacts or results. Confirm the live intranet release for each platform before upgrade testing.",
@@ -76,7 +76,7 @@
   "serverPrerequisites": {
     "companyLogin": {
       "status": "pending",
-      "sourceCommit": "103b6b2217cb5e76c313b45e8924396f8bad9dd3",
+      "sourceCommit": "b574ee9bafecf827858e70fbae14cb6991162a50",
       "requirement": "Verify the existing company-login exchange serves authorized models on both installed clients. No server configuration change is planned."
     }
   },
