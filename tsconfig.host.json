@@ -16,6 +16,7 @@
     "apps/web/tests/selection-actions.e2e.ts",
     "apps/web/tests/haier-brand.e2e.ts",
     "apps/web/tests/claude-defaults.e2e.ts",
+    "apps/web/tests/support/claude-navigation.ts",
     "apps/web/tests/company-gateway-defaults.e2e.ts",
     "apps/web/tests/glossary-defaults.e2e.ts",
     "apps/web/tests/doclib-defaults.e2e.ts",

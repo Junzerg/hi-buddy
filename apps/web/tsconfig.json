@@ -32,6 +32,7 @@
     "tests/rich-text-quotes.e2e.ts",
     "tests/selection-actions.e2e.ts",
     "tests/claude-defaults.e2e.ts",
+    "tests/support/claude-navigation.ts",
     "tests/company-gateway-defaults.e2e.ts",
     "tests/glossary-defaults.e2e.ts",
     "tests/doclib-defaults.e2e.ts",
