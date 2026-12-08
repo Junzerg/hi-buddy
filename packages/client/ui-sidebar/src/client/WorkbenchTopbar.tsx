@@ -12,6 +12,8 @@ import type { SidebarPanelMetadata } from './contract/slots.ts'
 import { NAV_PAGE_IDS, placeholderPanelId } from './MorePage.tsx'
 import css from './WorkbenchTopbar.module.css'
 
+const workbenchEntryVisibility: { readonly agentDeck: boolean } = { agentDeck: false }
+
 /** Display name carried by one main-panel registration. */
 export interface MainPageTitle {
   readonly key: string
@@ -191,13 +193,17 @@ function WorkbenchActions({
           <span className={css.buttonLabel}>{rightbarLabel}</span>
         </button>
       </Tooltip>
-      {openAgentDeck ? <button type="button" className={css.button} disabled={opening} aria-busy={opening}
-        onClick={() => { void launchAgentDeck() }}>
-        {opening ? t('topbar.agentDeckOpening') : 'AgentDeck ↗'}
-      </button> : (
-        <a className={css.button} href="agentdeck://open?from=hibuddy&theme=haier&focus=1" onClick={scheduleDownloadPage}>AgentDeck ↗</a>
+      {workbenchEntryVisibility.agentDeck && (
+        <>
+          {openAgentDeck ? <button type="button" className={css.button} disabled={opening} aria-busy={opening}
+            onClick={() => { void launchAgentDeck() }}>
+            {opening ? t('topbar.agentDeckOpening') : 'AgentDeck ↗'}
+          </button> : (
+            <a className={css.button} href="agentdeck://open?from=hibuddy&theme=haier&focus=1" onClick={scheduleDownloadPage}>AgentDeck ↗</a>
+          )}
+          {notice && <Toast text={notice} onDone={() => { setNotice('') }} />}
+        </>
       )}
-      {notice && <Toast text={notice} onDone={() => { setNotice('') }} />}
     </div>
   )
 }

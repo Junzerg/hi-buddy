@@ -50,7 +50,8 @@ describe('web e2e: settings modal and General preferences', () => {
     const browserEnvironment = { ...process.env }
     scaffold = await launchWebScaffold({
       developerTools: false,
-      extraOverlayPath: fileURLToPath(new URL('./pin-browse-picker.overlay.yml', import.meta.url)),
+      extraOverlayPath: ['./pin-browse-picker.overlay.yml', './settings-plugin-inventory.overlay.yml']
+        .map(path => fileURLToPath(new URL(path, import.meta.url))),
     })
     browser = await chromium.launch({ env: browserEnvironment })
     // Chinese browser: the shared page asserts the localized settings surface
@@ -76,7 +77,10 @@ describe('web e2e: settings modal and General preferences', () => {
     await page.getByRole('menuitem', { name: '意见反馈', exact: true }).click()
     const dialog = page.getByRole('dialog', { name: '意见反馈', exact: true })
     await dialog.waitFor()
-    await dialog.getByText('请联系 AI 工程团队', { exact: true }).waitFor()
+    await dialog.getByText('用飞书扫码加入意见反馈群', { exact: true }).waitFor()
+    const qrCode = dialog.getByRole('img', { name: '意见反馈群二维码' })
+    await qrCode.evaluate(image => (image as HTMLImageElement).decode())
+    await dialog.screenshot({ path: '.artifacts/screenshots/internal-feedback.png' })
     expect(page.context().pages()).toHaveLength(pageCount)
     await page.keyboard.press('Escape')
     await dialog.waitFor({ state: 'detached' })
@@ -177,13 +181,14 @@ describe('web e2e: settings modal and General preferences', () => {
     await globalToggle.click()
     const pluginRow = dialog.locator(PLUGIN_ROW_SELECTOR)
     await pluginRow.waitFor({ timeout: 10_000 })
-    const expectedPluginCount = [...scaffold.ctx.loader.entries()]
-      .filter(entry => !entry.options.group)
-      .length
+    const loaderRows = [...scaffold.ctx.loader.entries()].filter(entry => !entry.options.group)
+    expect(loaderRows.some(entry => entry.options.name === 'hi-buddy-claude-kit')).toBe(true)
+    expect(await dialog.locator('[data-plugin-module="hi-buddy-claude-kit"]').count()).toBe(0)
+    const expectedPluginCount = loaderRows.filter(entry => entry.options.name !== 'hi-buddy-claude-kit').length
     const pluginSearch = dialog.getByRole('searchbox', { name: '搜索插件' })
     expect(await pluginSearch.count()).toBe(1)
-    // Every Loader entry appears exactly once in the global group — rows the
-    // presets took over included, preset compositions excluded.
+    // Every remaining Loader entry appears exactly once in the global group —
+    // rows the presets took over included, preset compositions excluded.
     expect(await dialog.locator('[data-plugin-scope="global"] [data-plugin-entry]').count())
       .toBe(expectedPluginCount)
     // A plainly enabled row states its status only in its accessible name: it
@@ -205,6 +210,9 @@ describe('web e2e: settings modal and General preferences', () => {
       scaffold.workspaceCwd,
     )
     await compareOrRefreshGolden(PLUGINS_EXPECTED, pluginsSnapshot, MODE)
+    await pluginSearch.fill('hi-buddy-claude-kit')
+    await dialog.getByText('没有匹配的插件。', { exact: true }).waitFor()
+    expect(await dialog.locator('[data-plugin-module="hi-buddy-claude-kit"]').count()).toBe(0)
     await pluginSearch.fill('tool-subagent')
     const instanceRows = [
       ['tool-subagent', '已启用'],

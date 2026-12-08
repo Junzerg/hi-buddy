@@ -242,6 +242,8 @@ it.each([en, zh])('shows the internal feedback contact without opening the quest
   expect(operations.contactUs).not.toHaveBeenCalled()
   const dialog = screen.getByRole('dialog', { name: copy.contactUs })
   expect(within(dialog).getByText(copy.contactInternalDescription)).toBeTruthy()
+  const code = within(dialog).getByRole('img', { name: copy.contactQrAlt })
+  expect(code.getAttribute('src')).toMatch(/feedback-feishu-qr\.png$/)
   fireEvent.click(within(dialog).getAllByRole('button', { name: copy.close }).at(-1)!)
   expect(screen.queryByRole('dialog', { name: copy.contactUs })).toBeNull()
 })

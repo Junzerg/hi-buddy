@@ -6,10 +6,12 @@ import { chromium } from 'playwright'
 import { expect, it, onTestFinished } from 'vitest'
 import { launchWebScaffold, seedSession, watchConsole } from './scaffold.ts'
 import { openSettings } from './support.ts'
+import { launchClaudeScaffold, openClaudeTestPanel } from './support/claude-navigation.ts'
 
 it('loads local Haier artwork, responds to home interactions, and respects reduced motion and the dark palette', async () => {
   const kitRoot = process.env.DSH_LOCAL_KIT_ROOT
-  const scaffold = await launchWebScaffold({
+  const launch = kitRoot === undefined ? launchWebScaffold : launchClaudeScaffold
+  const scaffold = await launch({
     developerTools: false,
     ...(kitRoot === undefined ? {} : { profile: { packages: [
       { dir: join(kitRoot, 'hi-buddy-glossary-kit') },
@@ -45,6 +47,7 @@ it('loads local Haier artwork, responds to home interactions, and respects reduc
   expect(await page.locator('[data-workbench-topbar]').count()).toBe(0)
   const navigation = page.locator('[data-conversation-header-navigation]')
   expect(await navigation.getByRole('button', { name: '任务概览', exact: true }).count()).toBe(1)
+  expect(await navigation.getByRole('link', { name: /AgentDeck/ }).count()).toBe(0)
   const background = page.locator('[data-brand-background]')
   const mark = page.getByTestId('hero-brand-mark')
   const artwork = await background.evaluate(node => getComputedStyle(node, '::before').backgroundImage)
@@ -183,6 +186,7 @@ it('loads local Haier artwork, responds to home interactions, and respects reduc
   const pageBar = page.locator('[data-workbench-topbar]')
   await pageBar.waitFor()
   expect(await pageBar.getByText('文档库', { exact: true }).count()).toBe(1)
+  expect(await pageBar.getByRole('link', { name: /AgentDeck/ }).count()).toBe(0)
   expect(await background.getAttribute('data-brand-background')).toBe('blurred')
   await page.screenshot({ path: join(screenshots, 'documents-header.png') })
   if (kitRoot !== undefined) {
@@ -190,7 +194,7 @@ it('loads local Haier artwork, responds to home interactions, and respects reduc
     await page.getByRole('heading', { name: '海消术语表', exact: true }).waitFor()
     expect(await page.locator('[data-brand-background="blurred"]').count()).toBe(1)
     await page.screenshot({ path: join(screenshots, 'glossary.png') })
-    await page.getByRole('button', { name: 'Claude', exact: true }).click()
+    await openClaudeTestPanel(page)
     await page.getByRole('main', { name: '聊天', exact: true }).locator('[data-brand-background="blurred"]').waitFor()
     await page.screenshot({ path: join(screenshots, 'claude.png') })
   }

@@ -11,6 +11,8 @@ English | [中文](README.zh.md)
 
 The **Plugin list** tab lets Web users inspect plugins without changing their configuration. It lists agent presets, open by default, then the collapsed global inventory; a search opens both. Cards show localized titles and descriptions when available, identify instances by stable entry id, and expose enablement, source details, runtime status, disabled conditions, and discovery failures; preset-provided global entries name their presets. Search covers both groups and points to matches in other presets. The tab handles loading, empty, no-match, failure, and retry states without exposing transport details, and still shows the global inventory without a preset roster.
 
+HiBuddy omits `hi-buddy-claude-kit` from the list, search results, and counts. This does not change whether the Host loads the plugin.
+
 ## Table of Contents
 
 - [Use this package](#use-this-package)

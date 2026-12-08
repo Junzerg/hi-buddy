@@ -574,6 +574,50 @@ describe('PluginInventorySettingsTab', () => {
     expect(screen.queryAllByRole('listitem')).toHaveLength(0)
   })
 
+  it('leaves the built-in Claude kit out of browsing, search and counts', async () => {
+    const view = await renderReady({
+      entries: [
+        { entryId: 'hi-buddy-claude', moduleName: 'hi-buddy-claude-kit', enabled: true, fiberPhase: 'active' },
+        { entryId: 'claude-sessions', moduleName: '@deepseek-ai/dsh-claude-sessions', enabled: true, fiberPhase: 'active' },
+        { entryId: 'claude-kit-fork', moduleName: '@fixture/hi-buddy-claude-kit-fork', enabled: false, fiberPhase: null },
+        { entryId: 'timer', moduleName: 'cordis:timer', enabled: true, fiberPhase: 'active' },
+      ],
+      agentPresets: [{
+        id: 'standard',
+        isDefault: true,
+        rows: [
+          { entryId: 'preset-claude-kit', moduleName: 'hi-buddy-claude-kit', enabled: true, fiberPhase: 'active' },
+          { entryId: 'claude-code', moduleName: '@deepseek-ai/dsh-tool-subagent', enabled: true, fiberPhase: 'active' },
+        ],
+      }],
+    } as unknown as Snapshot)
+    const search = screen.getByRole('searchbox', { name: en.search })
+
+    fireEvent.click(globalToggle())
+    expect(view.container.querySelectorAll('[data-plugin-scope="global"] li')).toHaveLength(3)
+    expect(view.container.querySelector('[data-plugin-module="hi-buddy-claude-kit"]')).toBeNull()
+    expect(screen.getByRole('button', { name: 'claude-sessions, Enabled' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'hi-buddy-claude-kit-fork, claude-kit-fork, Disabled' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'timer, Enabled' })).toBeTruthy()
+
+    fireEvent.change(search, { target: { value: 'claude' } })
+    expect(view.container.querySelectorAll('[data-plugin-scope="global"] li')).toHaveLength(2)
+    expect(view.container.querySelectorAll('[data-plugin-scope="preset"] li')).toHaveLength(1)
+
+    fireEvent.change(search, { target: { value: 'hi-buddy-claude-kit' } })
+    expect(view.container.querySelectorAll('[data-plugin-scope="global"] li')).toHaveLength(1)
+    expect(view.container.querySelector('[data-plugin-module="hi-buddy-claude-kit"]')).toBeNull()
+  })
+
+  it('reports a deployment holding only the hidden kit as empty', async () => {
+    await renderReady({
+      entries: [{ entryId: 'hi-buddy-claude', moduleName: 'hi-buddy-claude-kit', enabled: true, fiberPhase: 'active' }],
+    } as unknown as Snapshot)
+
+    expect(screen.getByText(en.empty)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: (name: string) => name.startsWith(en.globalTitle) })).toBeNull()
+  })
+
   it('renders a rosterless deployment as one global list, folded until opened', async () => {
     const view = await renderReady({
       entries: [

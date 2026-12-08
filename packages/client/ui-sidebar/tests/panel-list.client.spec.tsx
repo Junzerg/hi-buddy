@@ -109,12 +109,16 @@ async function mountPanel(runtime: SlotTestRuntime, { heading, ...metadata }: Te
 
 describe('sidebar task navigation', () => {
   it('hides plugin entries while retaining their registered panels', async () => {
-    const { runtime, view } = await bench()
+    const { runtime, view, layout } = await bench()
+    const claude = 'hi-buddy-claude' as MainPanelId
     await mountPanel(runtime, { id: PLUGINS, heading: 'Plugins content', label: 'Plugins' })
+    await mountPanel(runtime, { id: claude, heading: 'Claude content', label: 'Claude' })
     await mountPanel(runtime, { id: SCHEDULES, heading: 'Schedule content', label: 'Automation' })
     const navigation = view.getByRole('navigation', { name: 'Global panels' })
     expect(within(navigation).getAllByRole('button').map(button => button.textContent)).toEqual(['Scheduled tasks'])
     expect(runtime.slots.entries('main').some(entry => entry.options.key === PLUGINS)).toBe(true)
+    act(() => { layout.selectPanel(claude) })
+    expect(view.getByRole('heading', { name: 'Claude content' })).toBeTruthy()
     fireEvent.click(view.getByRole('button', { name: 'Scheduled tasks' }))
     expect(view.getByRole('heading', { name: 'Schedule content' })).toBeTruthy()
     expect(view.getByRole('button', { name: 'Scheduled tasks' }).getAttribute('aria-current')).toBe('page')

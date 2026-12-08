@@ -10,6 +10,7 @@ interface DocumentsDirectoryInternals {
   readonly platform?: NodeJS.Platform
   readonly home?: string
   readonly run?: NativeCommandRunner
+  readonly env?: NodeJS.ProcessEnv
 }
 
 /**
@@ -31,7 +32,7 @@ export function validateDocumentsDirectory(directory: string, platform: NodeJS.P
  * Resolve the first-use directory on the Host without creating files.
  * @param documentsDirectory - explicit deployment override for the system Documents directory.
  * @param signal - caller lifetime and lookup deadline.
- * @param internals - platform facts and native command runner.
+ * @param internals - platform facts, Host environment, and native command runner.
  * @returns the absolute candidate path.
  */
 export async function defaultWorkspaceDirectory(
@@ -41,7 +42,10 @@ export async function defaultWorkspaceDirectory(
 ): Promise<string> {
   const platform = internals.platform ?? process.platform
   const paths = platform === 'win32' ? win32 : posix
+  const env = internals.env ?? process.env
   signal.throwIfAborted()
+  const desktopDirectory = platform === 'win32' ? env.DSH_DESKTOP_DEFAULT_WORKSPACE_DIRECTORY : undefined
+  if (desktopDirectory !== undefined) return validateDocumentsDirectory(desktopDirectory, platform)
   let directory = documentsDirectory
   if (directory === undefined) {
     const run = internals.run ?? runNativeCommand

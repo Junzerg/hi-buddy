@@ -17,6 +17,8 @@ body[data-ds-dark-theme] .primaryButton {
 }
 .secondaryButton { padding: 0 14px; --dsh-button-outline-color: var(--dsw-alias-border-l2); }
 .description { margin: 0; padding: 0 24px; font-size: 14px; line-height: 22px; color: var(--dsw-alias-label-primary); }
+/* The feedback group code carries its own white quiet zone; the white tile keeps it scannable on the dark dialog. */
+.qrCode { box-sizing: border-box; align-self: center; width: 180px; height: 180px; margin-top: 20px; padding: 4px; border-radius: var(--dsw-radius-md); background: var(--dsw-static-neutral-00); }
 .link { border: 0; padding: 0; background: transparent; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
 .spinner { flex: none; animation: spin 1s linear infinite; }
 .primaryButton:has(.spinner) { opacity: 1; }

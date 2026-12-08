@@ -6,11 +6,12 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { credentialKey } from '@deepseek-ai/dsh-credentials'
 import { expect, it, onTestFinished } from 'vitest'
-import { launchWebScaffold, watchConsole } from './scaffold.ts'
+import { watchConsole } from './scaffold.ts'
 import { ZH_BROWSER_LOCALE } from './support.ts'
+import { launchClaudeScaffold, openClaudeTestPanel } from './support/claude-navigation.ts'
 
 it('browses native Claude history and uses company models for a new session', async () => {
-  const scaffold = await launchWebScaffold()
+  const scaffold = await launchClaudeScaffold()
   onTestFinished(() => scaffold.close())
   const entries = [...scaffold.ctx.loader.entries()].filter(entry => entry.options.name === 'hi-buddy-claude-kit')
   expect(entries).toHaveLength(1)
@@ -55,7 +56,7 @@ it('browses native Claude history and uses company models for a new session', as
   const page = await browser.newPage({ viewport: { width: 1600, height: 1100 }, locale: ZH_BROWSER_LOCALE })
   const console = watchConsole(page)
   await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
-  await page.getByRole('button', { name: 'Claude', exact: true }).click()
+  await openClaudeTestPanel(page)
   await page.getByRole('button', { name: '选择项目', exact: true }).click()
   const projects = page.getByRole('dialog', { name: '项目', exact: true })
   await projects.getByRole('textbox', { name: '搜索项目', exact: true }).fill(basename(scaffold.workspaceCwd))

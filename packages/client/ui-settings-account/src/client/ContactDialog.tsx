@@ -1,6 +1,7 @@
 /** Internal feedback contact notice. */
 import { Button, IconCloseOutlineRegular, Modal } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { AccountKey } from './locales.ts'
+import feedbackGroupQr from './assets/feedback-feishu-qr.png'
 import css from './SignInDialog.module.css'
 
 /** @param props - localized copy and dismissal action. @returns the internal feedback contact dialog. */
@@ -17,6 +18,7 @@ export function ContactDialog({ close, t }: {
         </button>
       </div>
       <p className={css.description}>{t('contactInternalDescription')}</p>
+      <img className={css.qrCode} src={feedbackGroupQr} alt={t('contactQrAlt')} />
     </div>
     <div className={css.actions}>
       <Button variant="primary" className={css.primaryButton} onClick={close}>{t('close')}</Button>

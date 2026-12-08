@@ -61,6 +61,14 @@ const PHASE_KEYS = {
 /** Placeholder cards the loading skeleton lays out in the cards grid. */
 const SKELETON_CARDS = [0, 1, 2, 3] as const
 
+/** The built-in module the read-only inventory leaves out, matched by exact module name. */
+const HIDDEN_MODULE_NAME = 'hi-buddy-claude-kit'
+
+/** Whether one inventory row stays out of the presented inventory. */
+function isHidden(row: Pick<PluginInventoryEntry, 'moduleName'>): boolean {
+  return row.moduleName === HIDDEN_MODULE_NAME
+}
+
 /** Localized accessible label for one root Fiber phase. */
 function phaseLabel(phase: PluginFiberPhase, t: Translate): string {
   return phase === null ? t('unobserved') : t(PHASE_KEYS[phase])
@@ -292,7 +300,7 @@ export function PluginInventorySettingsTab(
     return found
   }, [presets])
 
-  const entries = snapshot?.entries ?? []
+  const entries = (snapshot?.entries ?? []).filter(entry => !isHidden(entry))
   const failedEntries: PluginInventoryEntry[] = []
   const regularEntries: PluginInventoryEntry[] = []
   for (const entry of entries) {
@@ -301,7 +309,7 @@ export function PluginInventorySettingsTab(
   }
 
   const entryMatch = (entry: PluginInventoryEntry): boolean => matches(entry, normalizedQuery, resolveText)
-  const rowMatch = (row: AgentPresetRow): boolean => matches(row, normalizedQuery, resolveText)
+  const rowMatch = (row: AgentPresetRow): boolean => !isHidden(row) && matches(row, normalizedQuery, resolveText)
   const filteredFailed = failedEntries.filter(entryMatch)
   const filteredRegular = regularEntries.filter(entryMatch)
   const globalCount = filteredFailed.length + filteredRegular.length
