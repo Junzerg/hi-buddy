@@ -25,8 +25,10 @@ if (x === undefined || y === undefined || width === undefined || height === unde
 const paths = mark.slice(mark.indexOf('>') + 1, mark.lastIndexOf('</svg>'))
 const brandPath = /<path[^>]* d="([^"]+)"/u.exec(mark)?.[1]
 const gradient = /<linearGradient[^>]* x1="([^"]+)"[^>]* x2="([^"]+)"/u.exec(mark)
-const colors = [...mark.matchAll(/stop-color="([^"]+)"/gu)].map(match => match[1]!)
-if (brandPath === undefined || gradient === null || colors.length !== 2) throw new Error('brand artwork: expected the H path and two-color gradient')
+const [markStart, markEnd, ...extraStops] = [...mark.matchAll(/stop-color="([^"]+)"/gu)].map(match => match[1])
+if (brandPath === undefined || gradient === null || markStart === undefined || markEnd === undefined || extraStops.length !== 0) {
+  throw new Error('brand artwork: expected the H path and two-color gradient')
+}
 const svg = (body: string, w: number, h: number): string =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none">\n${body}\n</svg>\n`
 const markAt = (left: number, top: number, size: number): string =>
@@ -46,10 +48,10 @@ for (const suffix of ['', '-windows', '-macos']) {
 await writeFile(TRAY_ICON_PATHS.output, packIco(await renderTrayIconEntries(Buffer.from(icon))))
 for (const dark of [false, true]) {
   const background = dark ? '#0e1b2c' : '#ffffff'
-  const markColors = dark ? ['#3988CE', '#32BF87'] : colors
-  const nameColors = dark ? ['#7BB4E8', '#5FDEA5'] : colors
-  const bannerMark = markAt(117, 130, 340).replace(colors[0], markColors[0]!).replace(colors[1], markColors[1]!)
-  const nameGradient = `<defs><linearGradient id="name-gradient"><stop stop-color="${nameColors[0]}"/><stop offset="1" stop-color="${nameColors[1]}"/></linearGradient></defs>`
+  const lightMark = markAt(117, 130, 340)
+  const bannerMark = dark ? lightMark.replace(markStart, '#3988CE').replace(markEnd, '#32BF87') : lightMark
+  const [nameStart, nameEnd] = dark ? ['#7BB4E8', '#5FDEA5'] : [markStart, markEnd]
+  const nameGradient = `<defs><linearGradient id="name-gradient"><stop stop-color="${nameStart}"/><stop offset="1" stop-color="${nameEnd}"/></linearGradient></defs>`
   const bannerSvg = svg(`<rect width="1353" height="600" fill="${background}"/>${bannerMark}${nameGradient}`
     + nameAt(chineseName, 153, 152, dark ? '#ffffff' : '#14213a')
     + nameAt(englishName, 348, 98, 'url(#name-gradient)'), 1353, 600)
@@ -69,9 +71,13 @@ await writeFile(new URL('renderer/assets/welcome-brand.svg', desktopRoot), welco
 await writeFile(new URL('../../../packages/client/ui-primitives/src/brand-artwork.ts', import.meta.url),
   '/** Vector artwork generated from ui-brand-official/artwork. */\n'
   + `export const BRAND_VIEWBOX = { x: ${x}, y: ${y}, width: ${width}, height: ${height} } as const\n`
+  + '/** Filled H mark path in the shared brand view box. */\n'
   + `export const BRAND_PATH = ${JSON.stringify(brandPath)}\n`
-  + `export const BRAND_GRADIENT = ${JSON.stringify({ start: Number(gradient[1]), end: Number(gradient[2]), colors })} as const\n`
+  + '/** Horizontal brand gradient coordinates and endpoint colors. */\n'
+  + `export const BRAND_GRADIENT = ${JSON.stringify({ start: Number(gradient[1]), end: Number(gradient[2]), colors: [markStart, markEnd] })} as const\n`
+  + '/** English wordmark width at the native height of 24 SVG units. */\n'
   + `export const BRAND_NAME_WIDTH = ${englishNameWidth}\n`
+  + '/** Filled English wordmark path, excluding the H mark. */\n'
   + `export const BRAND_NAME_PATH = ${JSON.stringify(englishNamePath)}\n`)
 
 for (const file of ['favicon.svg', 'favicon-dark.svg']) await writeFile(join(iconOutputDirectory, file), icon)
