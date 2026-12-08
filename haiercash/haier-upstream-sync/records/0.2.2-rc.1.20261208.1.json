@@ -2,22 +2,22 @@
   "version": "0.2.2-rc.1.20261208.1",
   "sourceCommit": "b574ee9bafecf827858e70fbae14cb6991162a50",
   "sourceBranch": "dev/junzerg",
-  "status": "prepared",
-  "notes": "The operator confirmed that 0.2.2-rc.1.20261203.1 and 0.2.2-rc.1.20261203.2 did not pass acceptance and were not published. Do not reuse their artifacts or results. Confirm the live intranet release for each platform before upgrade testing.",
+  "status": "published",
+  "notes": "The operator confirmed that 0.2.2-rc.1.20261203.1 and 0.2.2-rc.1.20261203.2 did not pass acceptance and were not published. Do not reuse their artifacts or results. On 2026-12-08 the operator accepted the Windows installer and published it to the intranet. Mac arm64 for this version is still pending and was not part of that cutover.",
   "targets": {
     "win-x64": {
-      "status": "pending",
+      "status": "verified",
       "signing": "unsigned",
-      "buildCommit": null,
-      "buildDirty": null,
-      "installer": null,
-      "bytes": null,
-      "sha256": null,
-      "archive": null,
-      "archiveSha256": null,
+      "buildCommit": "b574ee9bafecf827858e70fbae14cb6991162a50",
+      "buildDirty": false,
+      "installer": "HiBuddy-0.2.2-rc.1.20261208.1-win-x64-unsigned.exe",
+      "bytes": 376531784,
+      "sha256": "b33796ae7f66174fe7d7e5ae788ecb7735b29b12f6514780dda464a38ba98378",
+      "archive": "lingxi-office-release-0.2.2-rc.1.20261208.1.tar.gz",
+      "archiveSha256": "7312debb5b3f78cfcb65c312749bc860fac1ec1a2565ec96c6446e4d763a7bfe",
       "signingVerified": false,
-      "installationVerified": false,
-      "acceptance": "pending: with a fresh profile and standard Windows account, install to a writable non-C drive and verify first use creates <installation-directory-name>-workspace beside the installation. Verify upgrade from the live release preserves existing workspaces and files. Check the Feishu feedback QR with an eligible account, the absence of AgentDeck and Claude navigation entries, and the absence of Claude from the built-in list and search if enabled. Check startup, restart persistence, company login, authorized models, text and image conversation, intranet search/fetch, and Office preview. Match dshBuildCommit to sourceCommit and verify dshBuildDirty is false.",
+      "installationVerified": true,
+      "acceptance": "passed: the operator accepted the installed Windows client on 2026-12-08, including a fresh non-C installation, upgrade, Feishu feedback, hidden AgentDeck and Claude entries, startup and restart, company login, authorized models, text and image conversation, intranet search, and Office preview. dshBuildCommit matches the source pin and dshBuildDirty is false. The intranet feed was cut over the same day.",
       "expectedInstaller": "HiBuddy-0.2.2-rc.1.20261208.1-win-x64-unsigned.exe",
       "expectedArchive": "lingxi-office-release-0.2.2-rc.1.20261208.1.tar.gz"
     },
@@ -70,8 +70,8 @@
   },
   "checks": {
     "local": "passed: 310 focused startup, workspace, account and packaging tests; 85 navigation and inventory component tests; three Chromium scenarios covering the hidden entries and retained Claude history; plugin archive SHA-256 values checked",
-    "platformPackaging": "pending: build installers and platform archives on the target operating systems",
-    "targetNetwork": "pending: installation and upgrade acceptance on both platforms"
+    "platformPackaging": "passed: Windows unsigned installer and release archive built from the pinned commit; Mac arm64 still pending",
+    "targetNetwork": "passed: Windows installation acceptance and intranet cutover on 2026-12-08; Mac arm64 acceptance pending its build"
   },
   "serverPrerequisites": {
     "companyLogin": {
@@ -81,11 +81,11 @@
     }
   },
   "publication": {
-    "mode": "together",
-    "requiredTargets": ["win-x64", "mac-arm64"],
-    "status": "pending",
-    "requireBothInstallationsVerified": true,
-    "cutoverVerified": false
+    "mode": "windows-first",
+    "requiredTargets": ["win-x64"],
+    "status": "published",
+    "requireBothInstallationsVerified": false,
+    "cutoverVerified": true
   },
-  "published": false
+  "published": true
 }
