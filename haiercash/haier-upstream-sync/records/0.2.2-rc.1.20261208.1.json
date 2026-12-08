@@ -1,0 +1,91 @@
+{
+  "version": "0.2.2-rc.1.20261208.1",
+  "sourceCommit": "103b6b2217cb5e76c313b45e8924396f8bad9dd3",
+  "sourceBranch": "dev/junzerg",
+  "status": "prepared",
+  "notes": "The operator confirmed that 0.2.2-rc.1.20261203.1 and 0.2.2-rc.1.20261203.2 did not pass acceptance and were not published. Do not reuse their artifacts or results. Confirm the live intranet release for each platform before upgrade testing.",
+  "targets": {
+    "win-x64": {
+      "status": "pending",
+      "signing": "unsigned",
+      "buildCommit": null,
+      "buildDirty": null,
+      "installer": null,
+      "bytes": null,
+      "sha256": null,
+      "archive": null,
+      "archiveSha256": null,
+      "signingVerified": false,
+      "installationVerified": false,
+      "acceptance": "pending: with a fresh profile and standard Windows account, install to a writable non-C drive and verify first use creates <installation-directory-name>-workspace beside the installation. Verify upgrade from the live release preserves existing workspaces and files. Check the Feishu feedback QR with an eligible account, the absence of AgentDeck and Claude navigation entries, and the absence of Claude from the built-in list and search if enabled. Check startup, restart persistence, company login, authorized models, text and image conversation, intranet search/fetch, and Office preview. Match dshBuildCommit to sourceCommit and verify dshBuildDirty is false.",
+      "expectedInstaller": "HiBuddy-0.2.2-rc.1.20261208.1-win-x64-unsigned.exe",
+      "expectedArchive": "lingxi-office-release-0.2.2-rc.1.20261208.1.tar.gz"
+    },
+    "mac-arm64": {
+      "status": "pending",
+      "signing": "signed-notarized",
+      "buildCommit": null,
+      "buildDirty": null,
+      "installer": null,
+      "bytes": null,
+      "sha256": null,
+      "archive": null,
+      "archiveSha256": null,
+      "signingVerified": false,
+      "installationVerified": false,
+      "acceptance": "pending: verify Developer ID signing, notarization and stapling, fresh installation and upgrade from the live release, unchanged workspace behavior, startup and restart persistence, company login, authorized models, text and image conversation, intranet search/fetch, and Office preview. Check the Feishu feedback QR and the same hidden entries as on Windows. Match dshBuildCommit to sourceCommit and verify dshBuildDirty is false.",
+      "expectedInstaller": "HiBuddy-0.2.2-rc.1.20261208.1-mac-arm64.dmg",
+      "expectedArchive": "lingxi-office-release-0.2.2-rc.1.20261208.1-mac-arm64.tar.gz"
+    }
+  },
+  "plugins": {
+    "hi-buddy-claude-kit": {
+      "version": "0.1.0-alpha.20",
+      "enabled": true,
+      "archive": "haiercash/builtin-plugins/hi-buddy-claude-kit-0.1.0-alpha.20.tgz",
+      "sha256": "665dc387665e792e71c58b41f9cbe627db9ef5a2a0f0161e5e5a583ccf5362f0",
+      "sourceCommit": "6a55eddc7bd3b40001a7e4e7f79a1cd6c033a361"
+    },
+    "hi-buddy-glossary-kit": {
+      "version": "0.3.0-rc.2",
+      "enabled": true,
+      "archive": "haiercash/builtin-plugins/hi-buddy-glossary-kit-0.3.0-rc.2.tgz",
+      "sha256": "416139ca33e84373325d55139fc1214ccf4999d99ee9364f0e4f6640ba72e3cb",
+      "sourceCommit": "9774aceeb5698def4948230b812850d53a0a87a2"
+    },
+    "hi-buddy-session-pool-kit": {
+      "version": "0.2.2",
+      "enabled": false,
+      "archive": "haiercash/builtin-plugins/hi-buddy-session-pool-kit-0.2.2.tgz",
+      "sha256": "a9c6c149df06c33148a463cf16c973ecf7f1268c10c278c4347b56b24f7d0abd",
+      "sourceCommit": "9774aceeb5698def4948230b812850d53a0a87a2"
+    },
+    "@local/dsh-plugin-doclib": {
+      "version": "0.1.1",
+      "enabled": true,
+      "archive": "haiercash/builtin-plugins/local-dsh-plugin-doclib-0.1.1.tgz",
+      "sha256": "c3ccedc42d8479be5d4b43e60505d3f26eabbc491d22c18388c23dd28e0695f7",
+      "sourceCommit": "a23716228e456d34cdd59f768bf1428801c8d311"
+    }
+  },
+  "checks": {
+    "local": "passed: 310 focused startup, workspace, account and packaging tests; 85 navigation and inventory component tests; three Chromium scenarios covering the hidden entries and retained Claude history; plugin archive SHA-256 values checked",
+    "platformPackaging": "pending: build installers and platform archives on the target operating systems",
+    "targetNetwork": "pending: installation and upgrade acceptance on both platforms"
+  },
+  "serverPrerequisites": {
+    "companyLogin": {
+      "status": "pending",
+      "sourceCommit": "103b6b2217cb5e76c313b45e8924396f8bad9dd3",
+      "requirement": "Verify the existing company-login exchange serves authorized models on both installed clients. No server configuration change is planned."
+    }
+  },
+  "publication": {
+    "mode": "together",
+    "requiredTargets": ["win-x64", "mac-arm64"],
+    "status": "pending",
+    "requireBothInstallationsVerified": true,
+    "cutoverVerified": false
+  },
+  "published": false
+}
