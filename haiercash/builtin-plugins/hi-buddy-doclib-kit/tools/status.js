@@ -21,6 +21,8 @@ export function createStatusTool({ ensureIndex, summarize }) {
           generated: { type: 'number' },
           folder: { type: 'number' },
           lastIndexedAt: { type: 'string', description: 'ISO 时间，未索引时为空字符串。' },
+          refreshSeconds: { type: 'number', description: '后台自动刷新检查间隔；0 表示已关闭。' },
+          lastCheckedAt: { type: 'string', description: '上次后台检查的 ISO 时间，未检查时为空字符串。' },
         },
       },
       render(_args, value) {
@@ -31,6 +33,11 @@ export function createStatusTool({ ensureIndex, summarize }) {
         const shape = data.mode === 'sessions' ? '工作区 → 会话 → 文档' : '扁平目录'
         const parts = [`上传 ${data.uploads}`, `生成 ${data.generated}`]
         if (data.folder) parts.push(`目录 ${data.folder}`)
+        const refresh = Number(data.refreshSeconds) > 0
+          ? `自动刷新：每 ${data.refreshSeconds} 秒检查${
+            data.lastCheckedAt ? `（上次 ${new Date(data.lastCheckedAt).toLocaleString()}）` : ''
+          }`
+          : '自动刷新：已关闭'
         return textBlock(
           [
             `文档库结构：${shape}`,
@@ -38,6 +45,7 @@ export function createStatusTool({ ensureIndex, summarize }) {
             `工作区：${data.workspaces} 个 · 会话：${data.sessions} 个`,
             `文档：${data.documents} 篇（${parts.join(' / ')}）/ ${data.chunks} 个检索块`,
             `上次索引：${when}`,
+            refresh,
           ].join('\n'),
         )
       },
@@ -56,6 +64,8 @@ export function createStatusTool({ ensureIndex, summarize }) {
         generated: summary.generated,
         folder: summary.folder,
         lastIndexedAt: summary.lastIndexedAt ? new Date(summary.lastIndexedAt).toISOString() : '',
+        refreshSeconds: Number(summary.refreshSeconds) || 0,
+        lastCheckedAt: summary.lastCheckedAt ? new Date(summary.lastCheckedAt).toISOString() : '',
       }
     },
   }

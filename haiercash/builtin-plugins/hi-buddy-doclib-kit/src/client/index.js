@@ -80,6 +80,11 @@ window.__ModuleLoader__.load({
       '.pdf', '.doc', '.docx', '.csv', '.tsv', '.json', '.jsonl', '.yaml', '.yml',
       '.toml', '.ini', '.log', '.xml', '.html', '.htm',
     ])
+    const SHEET_EXT = new Set(['.xlsx', '.xls', '.csv', '.tsv'])
+    const PPT_EXT = new Set(['.pptx', '.ppt'])
+    const WEB_EXT = new Set(['.html', '.htm'])
+    const IMG_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.bmp', '.avif'])
+    const AV_EXT = new Set(['.mp3', '.mp4', '.wav', '.m4a', '.mov', '.ogg', '.flac', '.aac', '.webm'])
 
     function extensionOf(doc) {
       if (!doc) return ''
@@ -95,6 +100,12 @@ window.__ModuleLoader__.load({
       if (doc.kind === 'image') return { label: '图片', tone: 'image', glyph: '▣' }
       const ext = extensionOf(doc)
       if (CODE_EXT.has(ext)) return { label: '代码', tone: 'code', glyph: '</>' }
+      if (SHEET_EXT.has(ext)) return { label: '表格', tone: 'sheet', glyph: ext === '.csv' || ext === '.tsv' ? 'CSV' : 'XLS' }
+      if (WEB_EXT.has(ext)) return { label: '网站', tone: 'web', glyph: 'WEB' }
+      if (PPT_EXT.has(ext)) return { label: '文档', tone: 'doc', glyph: 'PPT' }
+      if (ext === '.pdf') return { label: '文档', tone: 'doc', glyph: 'PDF' }
+      if (IMG_EXT.has(ext)) return { label: '图片', tone: 'image', glyph: '▣' }
+      if (AV_EXT.has(ext)) return { label: '音视频', tone: 'av', glyph: 'AV' }
       if (DOC_EXT.has(ext)) return { label: '文档', tone: 'doc', glyph: 'M' }
       return { label: '文件', tone: 'file', glyph: '?' }
     }
@@ -102,6 +113,100 @@ window.__ModuleLoader__.load({
     function isMarkdown(doc) {
       const ext = extensionOf(doc)
       return ext === '.md' || ext === '.markdown' || ext === '.mdx'
+    }
+
+    /** The folder-source pseudo workspace is not a session artifact and stays out of the library. */
+    function isFolderWorkspace(workspace) {
+      return Boolean(workspace) && String(workspace.id) === 'folder'
+    }
+
+    const FAVORITES_KEY = 'dsh-doclib-favorites'
+
+    /**
+     * Favorites survive reloads in this browser; the index itself stays read-only.
+     * Stored as `{ [key]: favoritedAt }`; the legacy `string[]` shape is migrated
+     * on read and written back so both shapes never coexist.
+     */
+    function readFavorites() {
+      try {
+        const raw = globalThis.localStorage && globalThis.localStorage.getItem(FAVORITES_KEY)
+        const parsed = raw ? JSON.parse(raw) : null
+        if (Array.isArray(parsed)) {
+          const migrated = new Map()
+          const now = Date.now()
+          for (const value of parsed) {
+            if (typeof value === 'string' && value) migrated.set(value, now)
+          }
+          writeFavorites(migrated)
+          return migrated
+        }
+        const favorites = new Map()
+        for (const [key, value] of Object.entries(parsed || {})) {
+          if (!key || !Number.isFinite(value)) continue
+          favorites.set(key, Math.trunc(value))
+        }
+        return favorites
+      } catch {
+        return new Map()
+      }
+    }
+
+    function writeFavorites(favorites) {
+      try {
+        if (globalThis.localStorage) {
+          globalThis.localStorage.setItem(FAVORITES_KEY, JSON.stringify(Object.fromEntries(favorites)))
+        }
+      } catch {
+        // A full or blocked localStorage keeps the in-memory state.
+      }
+    }
+
+    /** Product-facing labels for the local-artifact table: Excel / Word / PPT, not just 文档. */
+    function localTypeLabel(doc) {
+      const ext = extensionOf(doc)
+      if (SHEET_EXT.has(ext)) return 'Excel'
+      if (WEB_EXT.has(ext)) return '网站'
+      if (PPT_EXT.has(ext)) return 'PPT'
+      if (ext === '.pdf') return 'PDF'
+      if (ext === '.doc' || ext === '.docx') return 'Word'
+      if (CODE_EXT.has(ext)) return '代码'
+      if ((doc && doc.kind === 'image') || IMG_EXT.has(ext)) return '图片'
+      if (AV_EXT.has(ext)) return '音频'
+      if (DOC_EXT.has(ext)) return '文档'
+      return '文件'
+    }
+
+    function localGlyph(doc) {
+      const ext = extensionOf(doc)
+      if (SHEET_EXT.has(ext)) return ext === '.csv' || ext === '.tsv' ? 'CSV' : 'XLS'
+      if (WEB_EXT.has(ext)) return 'WEB'
+      if (PPT_EXT.has(ext)) return 'PPT'
+      if (ext === '.pdf') return 'PDF'
+      if (ext === '.doc' || ext === '.docx') return 'W'
+      if (CODE_EXT.has(ext)) return '</>'
+      if ((doc && doc.kind === 'image') || IMG_EXT.has(ext)) return '▣'
+      if (AV_EXT.has(ext)) return 'AV'
+      return classify(doc).glyph
+    }
+
+    /** One flat view per document, carrying the workspace/session it belongs to. */
+    function flattenTree(tree) {
+      const docs = []
+      for (const workspace of (tree && tree.workspaces) || []) {
+        if (isFolderWorkspace(workspace)) continue
+        for (const session of workspace.sessions || []) {
+          for (const doc of session.documents || []) {
+            docs.push({
+              ...doc,
+              workspace: workspace.title,
+              workspaceId: workspace.id,
+              session: session.title,
+              sessionId: session.id,
+            })
+          }
+        }
+      }
+      return docs
     }
 
     // ---- markdown rendering --------------------------------------------------
@@ -340,6 +445,34 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function ClockIcon() {
+      return h(
+        'svg',
+        { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
+          strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+        h('circle', { cx: 12, cy: 12, r: 8.4 }),
+        h('path', { d: 'M12 7.6V12l2.9 1.9' }),
+      )
+    }
+
+    function FolderIcon() {
+      return h(
+        'svg',
+        { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
+          strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+        h('path', { d: 'M3.6 7.2a1.7 1.7 0 0 1 1.7-1.7h3.5l2 2.2h8a1.7 1.7 0 0 1 1.7 1.7v8.9a1.7 1.7 0 0 1-1.7 1.7H5.3a1.7 1.7 0 0 1-1.7-1.7z' }),
+      )
+    }
+
+    function StarIcon() {
+      return h(
+        'svg',
+        { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
+          strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+        h('path', { d: 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z' }),
+      )
+    }
+
     // ---- composer bridge -----------------------------------------------------
 
     /**
@@ -454,6 +587,7 @@ window.__ModuleLoader__.load({
       const pending = request('/tree').then((tree) => {
         const docs = []
         for (const workspace of (tree && tree.workspaces) || []) {
+          if (isFolderWorkspace(workspace)) continue
           for (const session of workspace.sessions || []) {
             for (const doc of session.documents || []) {
               docNames.set(doc.key, doc.name)
@@ -687,12 +821,11 @@ window.__ModuleLoader__.load({
       )
     }
 
-    // ---- preview dialog ------------------------------------------------------
+    // ---- document card ------------------------------------------------------
 
     function DocumentDialog(props) {
       const doc = props.doc
       const [state, setState] = React.useState({ loading: true, error: null, data: null })
-      const [full, setFull] = React.useState(false)
 
       React.useEffect(() => {
         let alive = true
@@ -722,31 +855,35 @@ window.__ModuleLoader__.load({
         }
       }, [doc.key])
 
-      React.useEffect(() => {
-        const onKey = (event) => {
-          if (event.key === 'Escape') props.onClose()
-        }
-        window.addEventListener('keydown', onKey)
-        return () => window.removeEventListener('keydown', onKey)
-      }, [props])
+      const type = classify(doc)
+      const place = doc.workspace || '本地产物'
+      const whenText = relativeTime(doc.updatedAt) || '—'
+      const subtitle = ['本机', place, whenText].filter(Boolean).join(' · ')
+      const fields = [
+        { k: '所有者', v: '本机' },
+        { k: '所在位置', v: place },
+        { k: '类型', v: `${type.label}${doc.size ? ` · ${formatSize(doc.size)}` : ''}` },
+        { k: '最近访问', v: whenText },
+        { k: '收藏', v: props.favorite ? '已收藏' : '未收藏' },
+      ]
 
-      const body = state.loading
-        ? h('div', { className: 'dsh-dl-empty' }, '正在读取正文…')
-        : state.error
-          ? h('div', { className: 'dsh-dl-error' }, state.error)
-          : !state.data || !state.data.text
-            ? h('div', { className: 'dsh-dl-empty' }, '这篇文档没有可预览的文本内容（二进制，或超出单文件上限）。')
-            : isMarkdown(doc) && !full
-              ? renderMarkdown(state.data.text)
-              : h('pre', { className: 'dsh-dl-md-pre' }, h('code', null, state.data.text))
-
-      const meta = [
-        classify(doc).label,
-        formatSize(doc.size),
-        doc.lines ? `${doc.lines} 行` : '',
-        relativeTime(doc.updatedAt),
-        state.data && state.data.truncated ? '内容已截断' : '',
-      ].filter(Boolean).join(' · ')
+      let preview
+      if (state.loading) {
+        preview = h('div', { className: 'dsh-dl-cardstate' }, '正在读取正文…')
+      } else if (state.error) {
+        preview = h('div', { className: 'dsh-dl-cardstate' }, state.error)
+      } else if (!state.data || !state.data.text) {
+        preview = h(
+          'div',
+          { className: 'dsh-dl-cardph' },
+          h(DocIcon, { tone: type.tone, glyph: type.glyph }),
+          h('div', { className: 'dsh-dl-cardphtext' }, '该文件类型暂不支持预览'),
+        )
+      } else if (isMarkdown(doc)) {
+        preview = h('div', { className: 'dsh-dl-cardtext' }, renderMarkdown(state.data.text))
+      } else {
+        preview = h('pre', { className: 'dsh-dl-md-pre' }, h('code', null, state.data.text))
+      }
 
       return h(
         'div',
@@ -758,59 +895,68 @@ window.__ModuleLoader__.load({
         },
         h(
           'div',
-          { className: 'dsh-dl-modal', role: 'dialog', 'aria-label': doc.name },
+          {
+            className: 'dsh-dl-card',
+            role: 'dialog',
+            'aria-modal': 'true',
+            'aria-label': doc.name,
+            'data-doclib-dialog': '',
+          },
           h(
             'div',
-            { className: 'dsh-dl-modalhead' },
-            h(DocIcon, { tone: classify(doc).tone, glyph: classify(doc).glyph }),
-            h('span', { className: 'dsh-dl-modalname', title: doc.rel || doc.name }, doc.name),
-            h('span', { className: 'dsh-dl-meta' }, meta),
+            { className: 'dsh-dl-cardhead' },
             h(
               'div',
-              { className: 'dsh-dl-modalactions' },
-              isMarkdown(doc)
-                ? h(
-                    'button',
-                    {
-                      type: 'button',
-                      className: 'dsh-dl-iconbtn',
-                      title: full ? '显示排版视图' : '显示 Markdown 原文',
-                      onClick: () => setFull((value) => !value),
-                    },
-                    full ? '¶' : '≡',
-                  )
-                : null,
-              h(
-                'button',
-                {
-                  type: 'button',
-                  className: 'dsh-dl-iconbtn',
-                  title: '复制引用（key）',
-                  onClick: () => props.onCopy(`《${doc.name}》 key=${doc.key}`),
+              { className: 'dsh-dl-cardtitle' },
+              h('div', { className: 'dsh-dl-cardname', title: doc.rel || doc.name }, doc.name),
+              h('div', { className: 'dsh-dl-cardsub' }, subtitle),
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'dsh-dl-iconbtn dsh-dl-fav',
+                'data-on': props.favorite ? 'true' : 'false',
+                title: props.favorite ? '取消收藏' : '收藏',
+                'aria-label': props.favorite ? '取消收藏' : '收藏',
+                onClick: () => {
+                  if (typeof props.onToggleFavorite === 'function') props.onToggleFavorite(doc)
                 },
-                '⧉',
-              ),
-              doc.path && doc.kind !== 'upload'
-                ? h(
-                    'a',
-                    {
-                      className: 'dsh-dl-iconbtn',
-                      title: '下载原文',
-                      href: `${BASE}/raw?key=${encodeURIComponent(doc.key)}`,
-                      target: '_blank',
-                      rel: 'noreferrer noopener',
-                    },
-                    '↧',
-                  )
-                : null,
-              h('button', { type: 'button', className: 'dsh-dl-iconbtn', title: '关闭', onClick: props.onClose }, '✕'),
+              },
+              '★',
+            ),
+            h('button', { type: 'button', className: 'dsh-dl-iconbtn', title: '关闭', onClick: props.onClose }, '✕'),
+          ),
+          h(
+            'div',
+            { className: 'dsh-dl-cardbody' },
+            h('div', { className: 'dsh-dl-cardlabel' }, '预览'),
+            h('div', { className: 'dsh-dl-cardpreview' }, preview),
+            h(
+              'div',
+              { className: 'dsh-dl-cardmeta' },
+              fields.map((field) => h(
+                'div',
+                { key: field.k, className: 'dsh-dl-kv' },
+                h('span', { className: 'dsh-dl-kv-k' }, field.k),
+                h('span', { className: 'dsh-dl-kv-v', title: field.v }, field.v),
+              )),
             ),
           ),
           h(
             'div',
-            { className: 'dsh-dl-docview dsh-dl-modaldoc', 'data-raw': full ? 'true' : 'false' },
-            h('div', { className: 'dsh-dl-crumb' }, `${doc.workspace} › ${doc.session}`),
-            body,
+            { className: 'dsh-dl-cardft' },
+            h('button', { type: 'button', className: 'dsh-dl-btn', onClick: props.onClose }, '关闭'),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'dsh-dl-btn',
+                'data-tone': 'primary',
+                onClick: () => props.onAddToTask(doc),
+              },
+              '添加到任务',
+            ),
           ),
         ),
       )
@@ -821,9 +967,12 @@ window.__ModuleLoader__.load({
     const FILTERS = [
       { id: 'all', label: '全部类型' },
       { id: 'doc', label: '文档' },
+      { id: 'sheet', label: '表格' },
+      { id: 'web', label: '网站' },
       { id: 'code', label: '代码' },
-      { id: 'file', label: '文件' },
       { id: 'image', label: '图片' },
+      { id: 'av', label: '音视频' },
+      { id: 'file', label: '文件' },
     ]
 
     function DocLibraryPanel() {
@@ -834,7 +983,13 @@ window.__ModuleLoader__.load({
       const [filter, setFilter] = React.useState('all')
       const [selection, setSelection] = React.useState(() => new Set())
       const [expanded, setExpanded] = React.useState({})
-      const [open, setOpen] = React.useState(null)
+      const [node, setNode] = React.useState('recent')
+      const [activeDoc, setActiveDoc] = React.useState(null)
+      const [localFilter, setLocalFilter] = React.useState('all')
+      const [localQuery, setLocalQuery] = React.useState('')
+      const [starOnly, setStarOnly] = React.useState(false)
+      const [favorites, setFavorites] = React.useState(readFavorites)
+      const [localCollapsed, setLocalCollapsed] = React.useState({})
       const [busy, setBusy] = React.useState(false)
       const [error, setError] = React.useState(null)
       const [toast, setToast] = React.useState(null)
@@ -857,6 +1012,8 @@ window.__ModuleLoader__.load({
           const shape = await request('/tree')
           setStatus(info)
           setTree(shape)
+          const keys = new Set(flattenTree(shape).map((doc) => doc.key))
+          setActiveDoc((current) => (current && keys.has(current.key) ? current : null))
           // First paint: open the newest workspace and its newest task.
           setExpanded((current) => {
             if (Object.keys(current).length) return current
@@ -894,7 +1051,7 @@ window.__ModuleLoader__.load({
         const key = pendingPreview
         const doc = allDocuments().find((candidate) => candidate.key === key)
         pendingPreview = null
-        if (doc) setOpen(doc)
+        if (doc) setActiveDoc(doc)
       }, [tree])
 
       // The `文档` tab opened the library from a Session: reveal that Session's
@@ -908,6 +1065,9 @@ window.__ModuleLoader__.load({
           const sessions = workspaceEntry.sessions || []
           if (!sessions.some((session) => String(session.id) === sessionId)) continue
           pendingSessionFocus = null
+          setNode('production')
+          setActiveDoc(null)
+          setLocalCollapsed({})
           setResults(null)
           setFilter('all')
           setExpanded((current) => ({ ...current, [`w:${workspaceEntry.id}`]: true, [`s:${sessionId}`]: true }))
@@ -925,6 +1085,60 @@ window.__ModuleLoader__.load({
 
       // A request outlives the panel that never saw its Session, so drop it on unmount.
       React.useEffect(() => () => { pendingSessionFocus = null }, [])
+
+      // A workspace removed by a rebuild falls back to the ungrouped list.
+      React.useEffect(() => {
+        if (!tree || node === 'recent' || node === 'favorites' || node === 'production') return
+        const exists = ((tree && tree.workspaces) || []).some(
+          (workspace) => !isFolderWorkspace(workspace) && `ws:${workspace.id}` === node,
+        )
+        if (!exists) setNode('production')
+      }, [tree, node])
+
+      // The detail pane owns Escape; the list keeps its own keyboard behavior.
+      React.useEffect(() => {
+        if (!activeDoc) return
+        const onKey = (event) => {
+          if (event.key === 'Escape') setActiveDoc(null)
+        }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+      }, [activeDoc])
+
+      const selectNode = React.useCallback((next) => {
+        setNode(next)
+        setResults(null)
+        setQuery('')
+        setActiveDoc(null)
+      }, [])
+
+      const toggleLocal = React.useCallback((key) => {
+        setLocalCollapsed((current) => ({ ...current, [key]: !current[key] }))
+      }, [])
+
+      const toggleFavorite = React.useCallback((key) => {
+        setFavorites((current) => {
+          const next = new Map(current)
+          if (next.has(key)) next.delete(key)
+          else next.set(key, Date.now())
+          writeFavorites(next)
+          return next
+        })
+      }, [])
+
+      const backToLibrary = React.useCallback(() => {
+        setLocalQuery('')
+        setLocalFilter('all')
+        setStarOnly(false)
+        setLocalCollapsed({})
+        selectNode('recent')
+      }, [selectNode])
+
+      // A filter or keyword change expands every group so matches cannot hide.
+      React.useEffect(() => {
+        if (!localQuery.trim() && localFilter === 'all' && !starOnly) return
+        setLocalCollapsed({})
+      }, [localQuery, localFilter, starOnly])
 
       const runSearch = React.useCallback(
         async (event) => {
@@ -989,8 +1203,7 @@ window.__ModuleLoader__.load({
 
       // ---- "add to task" ---------------------------------------------------
 
-      const addToTask = React.useCallback(() => {
-        const chosen = flatDocuments().filter((doc) => selection.has(doc.key))
+      const addDocumentsToTask = React.useCallback((chosen) => {
         if (!chosen.length) return
         // Native shape first: one atomic `@` chip per document. The codec
         // expands them at submit, so the composer is not flooded with text.
@@ -1023,7 +1236,17 @@ window.__ModuleLoader__.load({
         } else {
           flash('添加失败：请先在对话里打开一个会话，再回来重试')
         }
-      }, [selection, flash])
+      }, [flash])
+
+      const addToTask = React.useCallback(() => {
+        const chosen = flatDocuments().filter((doc) => selection.has(doc.key))
+        addDocumentsToTask(chosen)
+      }, [selection, addDocumentsToTask])
+
+      const addActiveDocToTask = React.useCallback((doc) => {
+        setActiveDoc(null)
+        addDocumentsToTask([doc])
+      }, [addDocumentsToTask])
 
       /**
        * Returns 'inserted' | 'copied' | 'failed'. Tries the Host's composer
@@ -1075,19 +1298,12 @@ window.__ModuleLoader__.load({
       // ---- derived data ----------------------------------------------------
 
       function allDocuments() {
-        const docs = []
         if (results && Array.isArray(results.results)) {
-          for (const hit of results.results) docs.push({ ...hit, session: hit.session, workspace: hit.workspace })
-          return docs
+          return results.results
+            .filter((hit) => hit.kind !== 'folder')
+            .map((hit) => ({ ...hit, session: hit.session, workspace: hit.workspace }))
         }
-        for (const workspaceEntry of (tree && tree.workspaces) || []) {
-          for (const session of workspaceEntry.sessions || []) {
-            for (const doc of session.documents || []) {
-              docs.push({ ...doc, workspace: workspaceEntry.title, session: session.title, sessionId: session.id })
-            }
-          }
-        }
-        return docs
+        return flattenTree(tree)
       }
 
       function flatDocuments() {
@@ -1102,22 +1318,329 @@ window.__ModuleLoader__.load({
       // ---- rendering -------------------------------------------------------
 
       const isSearching = Boolean(results && Array.isArray(results.results))
-      const allDocs = allDocuments().filter(visible)
+      const treeDocs = React.useMemo(() => flattenTree(tree).filter(visible), [tree, filter])
+      const recentDocs = React.useMemo(() => {
+        const list = treeDocs.slice()
+        list.sort((a, b) => {
+          const at = Number(a.updatedAt) || 0
+          const bt = Number(b.updatedAt) || 0
+          if (at !== bt) return bt - at
+          return String(a.name).localeCompare(String(b.name), 'zh')
+        })
+        return list
+      }, [treeDocs])
+      const workspaceGroups = React.useMemo(() => {
+        const keys = new Set(treeDocs.map((doc) => doc.key))
+        return ((tree && tree.workspaces) || [])
+          .filter((workspace) => !isFolderWorkspace(workspace))
+          .map((workspace) => ({
+            id: String(workspace.id),
+            title: workspace.title,
+            count: (workspace.sessions || []).reduce(
+              (total, session) => total + (session.documents || []).filter((doc) => keys.has(doc.key)).length,
+              0,
+            ),
+            total: (workspace.sessions || []).reduce(
+              (sum, session) => sum + (session.documents || []).length,
+              0,
+            ),
+            sessions: (workspace.sessions || []).length,
+          }))
+      }, [tree, treeDocs])
+      const sessionCount = React.useMemo(
+        () => workspaceGroups.reduce((total, group) => total + group.sessions, 0),
+        [workspaceGroups],
+      )
+      const docCount = React.useMemo(
+        () => workspaceGroups.reduce((total, group) => total + group.total, 0),
+        [workspaceGroups],
+      )
+      const favoriteDocs = React.useMemo(() => {
+        const docs = flattenTree(tree).filter((doc) => favorites.has(doc.key) && visible(doc))
+        docs.sort((a, b) => (favorites.get(b.key) || 0) - (favorites.get(a.key) || 0))
+        return docs
+      }, [tree, favorites, filter])
+      const allDocs = React.useMemo(() => {
+        const docs = allDocuments().filter(visible)
+        // The favorites node is a filtered view: select-all must not reach
+        // documents the list does not show.
+        if (node === 'favorites' && !(results && Array.isArray(results.results))) {
+          return docs.filter((doc) => favorites.has(doc.key))
+        }
+        return docs
+      }, [tree, results, filter, node, favorites])
       const visibleKeys = allDocs.map((doc) => doc.key)
       const allSelected = visibleKeys.length > 0 && visibleKeys.every((key) => selection.has(key))
+      const localFiltering = Boolean(localQuery.trim()) || localFilter !== 'all' || starOnly
+      const localGroups = React.useMemo(() => {
+        const needle = localQuery.trim().toLowerCase()
+        const groups = []
+        for (const workspace of (tree && tree.workspaces) || []) {
+          if (isFolderWorkspace(workspace)) continue
+          const sessions = []
+          for (const session of workspace.sessions || []) {
+            const docs = []
+            for (const doc of session.documents || []) {
+              if (localFilter !== 'all' && classify(doc).tone !== localFilter) continue
+              if (starOnly && !favorites.has(doc.key)) continue
+              if (needle) {
+                const hay = `${doc.name} ${doc.rel || ''} ${workspace.title} ${session.title}`.toLowerCase()
+                if (!hay.includes(needle)) continue
+              }
+              docs.push({
+                ...doc,
+                workspace: workspace.title,
+                workspaceId: workspace.id,
+                session: session.title,
+                sessionId: session.id,
+              })
+            }
+            if (docs.length) sessions.push({ session, docs })
+          }
+          if (!sessions.length) continue
+          groups.push({
+            workspace,
+            sessions,
+            tasks: sessions.length,
+            files: sessions.reduce((total, entry) => total + entry.docs.length, 0),
+          })
+        }
+        return groups
+      }, [tree, localFilter, localQuery, starOnly, favorites])
+      const localFileCount = React.useMemo(
+        () => localGroups.reduce((total, group) => total + group.files, 0),
+        [localGroups],
+      )
+
+      function localRow(doc) {
+        const isSelected = selection.has(doc.key)
+        const type = classify(doc)
+        const fav = favorites.has(doc.key)
+        return h(
+          'div',
+          {
+            key: doc.key,
+            className: 'dsh-dl-localrow',
+            'data-selected': isSelected ? 'true' : 'false',
+            title: doc.rel || doc.name,
+            onClick: () => setActiveDoc(doc),
+          },
+          h(
+            'div',
+            { className: 'dsh-dl-check' },
+            h('input', {
+              type: 'checkbox',
+              checked: isSelected,
+              'aria-label': `选择 ${doc.name}`,
+              onClick: (event) => event.stopPropagation(),
+              onChange: () => toggleOne(doc.key),
+            }),
+          ),
+          h(
+            'div',
+            { className: 'dsh-dl-locname' },
+            h(DocIcon, { tone: type.tone, glyph: localGlyph(doc) }),
+            h('span', { className: 'dsh-dl-fname' }, doc.name),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'dsh-dl-fav',
+                'data-on': fav ? 'true' : 'false',
+                title: fav ? '取消收藏' : '收藏',
+                'aria-label': fav ? '取消收藏' : '收藏',
+                onClick: (event) => {
+                  event.stopPropagation()
+                  toggleFavorite(doc.key)
+                },
+              },
+              '★',
+            ),
+          ),
+          h('div', { className: 'dsh-dl-loccell' }, localTypeLabel(doc)),
+          h('div', { className: 'dsh-dl-loccell' }, '本机'),
+          h('div', { className: 'dsh-dl-loccell' }, relativeTime(doc.updatedAt) || '—'),
+          h('div', { className: 'dsh-dl-loccell' }, formatSize(doc.size)),
+        )
+      }
+
+      function localTaskBlock(entry) {
+        const key = `s:${entry.session.id}`
+        const open = !localCollapsed[key]
+        return h(
+          'div',
+          { key: entry.session.id, 'data-doclib-session': entry.session.id },
+          h(
+            'div',
+            { className: 'dsh-dl-localtask' },
+            h(FolderIcon),
+            h('span', { className: 'dsh-dl-localtaskname' }, entry.session.title),
+            h('span', { className: 'dsh-dl-pill' }, `${entry.docs.length} 个文件`),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'dsh-dl-tasktoggle',
+                title: open ? '收起文件' : '展开文件',
+                onClick: () => toggleLocal(key),
+              },
+              h(Caret, { open }),
+            ),
+          ),
+          open ? entry.docs.map(localRow) : null,
+        )
+      }
+
+      function localWorkspaceBlock(group) {
+        const key = `w:${group.workspace.id}`
+        const open = !localCollapsed[key]
+        return h(
+          'div',
+          { key: group.workspace.id, className: 'dsh-dl-localgroup' },
+          h(
+            'div',
+            {
+              className: 'dsh-dl-localws',
+              role: 'button',
+              tabIndex: 0,
+              onClick: () => toggleLocal(key),
+            },
+            h(Caret, { open }),
+            h('span', { className: 'dsh-dl-localtitle' }, group.workspace.title),
+            h('span', { className: 'dsh-dl-pill' }, `${group.tasks} 个任务 · ${group.files} 个文件`),
+          ),
+          open ? group.sessions.map(localTaskBlock) : null,
+        )
+      }
+
+      if (node === 'production') {
+        return h(
+          'div',
+          { className: 'dsh-dl-root' },
+          h('style', null, CSS),
+          h(
+            'div',
+            { className: 'dsh-dl-local' },
+            h(
+              'div',
+              { className: 'dsh-dl-localbar' },
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'dsh-dl-btn dsh-dl-back',
+                  'aria-label': '返回文档库',
+                  onClick: backToLibrary,
+                },
+                '← 返回文档库',
+              ),
+            ),
+            h(
+              'div',
+              { className: 'dsh-dl-localtoolbar' },
+              h(
+                'select',
+                {
+                  className: 'dsh-dl-select',
+                  value: localFilter,
+                  onChange: (event) => setLocalFilter(event.target.value),
+                  'aria-label': '按类型筛选',
+                },
+                FILTERS.map((item) => h('option', { key: item.id, value: item.id }, item.label)),
+              ),
+              h(
+                'label',
+                { className: 'dsh-dl-localsearch' },
+                h(SearchIcon),
+                h('input', {
+                  type: 'search',
+                  placeholder: '搜索文件、任务或工作空间',
+                  value: localQuery,
+                  onChange: (event) => setLocalQuery(event.target.value),
+                }),
+              ),
+              h(
+                'label',
+                { className: 'dsh-dl-checkline' },
+                h('input', {
+                  type: 'checkbox',
+                  checked: starOnly,
+                  onChange: (event) => setStarOnly(event.target.checked),
+                }),
+                '我的收藏',
+              ),
+              h('span', { className: 'dsh-dl-localcount' }, `${localFileCount} 个文件`),
+            ),
+            error ? h('div', { className: 'dsh-dl-error' }, error) : null,
+            h(
+              'div',
+              { className: 'dsh-dl-localframe' },
+              h(
+                'div',
+                { className: 'dsh-dl-localhead' },
+                h('div', null, ''),
+                h('div', null, '名称'),
+                h('div', null, '类型'),
+                h('div', null, '更新人'),
+                h('div', null, '更新时间'),
+                h('div', null, '大小'),
+              ),
+              h(
+                'div',
+                { className: 'dsh-dl-localscroll' },
+                localGroups.length
+                  ? localGroups.map(localWorkspaceBlock)
+                  : h(
+                      'div',
+                      { className: 'dsh-dl-empty' },
+                      !tree
+                        ? '正在载入…'
+                        : localFiltering
+                          ? '没有匹配的文档'
+                          : '这个文档库还没有内容。文档来自会话生成、修改或上传的文件。',
+                    ),
+              ),
+            ),
+            h(SelectionBar, {
+              count: selection.size,
+              onAdd: addToTask,
+              onClear: () => setSelection(new Set()),
+              targetHint: composerState.sessionId
+                ? '把选中的文档作为 @ 引用加入当前对话的输入框'
+                : '把选中的文档写成一段引用，便于粘贴到对话',
+            }),
+          ),
+          activeDoc
+            ? h(DocumentDialog, {
+                doc: activeDoc,
+                favorite: favorites.has(activeDoc.key),
+                onToggleFavorite: (doc) => toggleFavorite(doc.key),
+                onClose: () => setActiveDoc(null),
+                onAddToTask: addActiveDocToTask,
+              })
+            : null,
+          toast ? h('div', { className: 'dsh-dl-toast' }, toast) : null,
+        )
+      }
 
       function documentRow(doc, extraKey) {
         const isSelected = selection.has(doc.key)
         const type = classify(doc)
+        const fav = favorites.has(doc.key)
+        // The favorites view replaces "time" with "favorited at"; searches keep
+        // the index time because a hit may show a document favorited long ago.
+        const timeText = node === 'favorites' && !isSearching
+          ? relativeTime(favorites.get(doc.key)) || '—'
+          : relativeTime(doc.updatedAt) || '—'
         return h(
           'div',
           {
             key: extraKey || doc.key,
             className: 'dsh-dl-row',
             'data-selected': isSelected ? 'true' : 'false',
-            'data-active': open && open.key === doc.key ? 'true' : 'false',
+            'data-active': activeDoc && activeDoc.key === doc.key ? 'true' : 'false',
             title: doc.rel || doc.name,
-            onClick: () => setOpen(doc),
+            onClick: () => setActiveDoc(doc),
           },
           h(
             'div',
@@ -1135,10 +1658,25 @@ window.__ModuleLoader__.load({
             { className: 'dsh-dl-namecell' },
             h(DocIcon, { tone: type.tone, glyph: type.glyph }),
             h('span', { className: 'dsh-dl-fname' }, doc.name),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'dsh-dl-fav',
+                'data-on': fav ? 'true' : 'false',
+                title: fav ? '取消收藏' : '收藏',
+                'aria-label': fav ? '取消收藏' : '收藏',
+                onClick: (event) => {
+                  event.stopPropagation()
+                  toggleFavorite(doc.key)
+                },
+              },
+              '★',
+            ),
           ),
           h('div', { className: 'dsh-dl-type' }, type.label),
           h('div', { className: 'dsh-dl-cell', title: doc.workspace }, doc.workspace || '—'),
-          h('div', { className: 'dsh-dl-cell' }, relativeTime(doc.updatedAt) || '—'),
+          h('div', { className: 'dsh-dl-cell' }, timeText),
           h('div', { className: 'dsh-dl-cell' }, formatSize(doc.size)),
           doc.snippet
             ? h('div', { className: 'dsh-dl-snippet' }, truncate(doc.snippet, 220))
@@ -1194,7 +1732,13 @@ window.__ModuleLoader__.load({
             ? h(
                 'div',
                 { className: 'dsh-dl-children', 'data-depth': '2' },
-                docs.map((doc) => documentRow(doc, `${key}/${doc.key}`)),
+                docs.map((doc) => documentRow({
+                  ...doc,
+                  workspace: workspaceEntry.title,
+                  workspaceId: workspaceEntry.id,
+                  session: session.title,
+                  sessionId: session.id,
+                }, `${key}/${doc.key}`)),
               )
             : null,
         )
@@ -1252,6 +1796,9 @@ window.__ModuleLoader__.load({
         )
       }
 
+      const selectedWorkspace = node.indexOf('ws:') === 0
+        ? ((tree && tree.workspaces) || []).find((workspace) => `ws:${workspace.id}` === node)
+        : null
       let body
       if (error && !tree && !results) {
         body = h('div', { className: 'dsh-dl-error' }, error)
@@ -1263,22 +1810,58 @@ window.__ModuleLoader__.load({
         body = h(
           'div',
           { className: 'dsh-dl-empty' },
-          filter === 'all'
-            ? '这个文档库还没有内容。文档来自会话：你上传的文件，或会话生成/修改的文件。'
-            : '当前类型筛选下没有文档。',
+          node === 'favorites'
+            ? filter === 'all'
+              ? '暂无收藏的资料，可在文档列表中点击行内星标添加。'
+              : '当前类型筛选下没有收藏文档。'
+            : filter === 'all'
+              ? '这个文档库还没有内容。文档来自会话：你上传的文件，或会话生成/修改的文件。'
+              : '当前类型筛选下没有文档。',
         )
       } else if (isSearching) {
         body = allDocs.map((doc) => documentRow(doc, `h:${doc.key}`))
+      } else if (node === 'favorites') {
+        body = favoriteDocs.map((doc) => documentRow(doc, `f:${doc.key}`))
+      } else if (node === 'recent') {
+        body = recentDocs.length
+          ? recentDocs.map((doc) => documentRow(doc, `r:${doc.key}`))
+          : h('div', { className: 'dsh-dl-empty' }, '还没有本地产物。')
       } else {
-        const groups = ((tree && tree.workspaces) || []).map((workspaceEntry) => workspaceBlock(workspaceEntry))
-        body = groups.filter(Boolean).length
-          ? groups
+        const groups = node === 'production'
+          ? ((tree && tree.workspaces) || [])
+              .filter((workspaceEntry) => !isFolderWorkspace(workspaceEntry))
+              .map((workspaceEntry) => workspaceBlock(workspaceEntry))
+          : selectedWorkspace
+            ? [workspaceBlock(selectedWorkspace)]
+            : []
+        const shown = groups.filter(Boolean)
+        body = shown.length
+          ? shown
           : h('div', { className: 'dsh-dl-empty' }, '当前类型筛选下没有文档。')
       }
 
-      const stats = status
-        ? `${status.workspaces} 个工作区 · ${status.sessions} 个会话 · ${status.documents} 篇文档`
-        : '正在读取索引'
+      const railButton = (id, icon, label, count, extraClass) => h(
+        'button',
+        {
+          key: id,
+          type: 'button',
+          className: `dsh-dl-nav${extraClass ? ` ${extraClass}` : ''}`,
+          'data-node': id,
+          'data-active': node === id ? 'true' : 'false',
+          'aria-pressed': node === id ? 'true' : 'false',
+          'aria-label': label,
+          onClick: () => selectNode(id),
+        },
+        h('span', { className: 'dsh-dl-navicon' }, icon),
+        h('span', { className: 'dsh-dl-navlabel', title: label }, label),
+        h('span', { className: 'dsh-dl-pill' }, String(count)),
+      )
+
+      const stats = tree
+        ? `${workspaceGroups.length} 个工作区 · ${sessionCount} 个会话 · ${docCount} 篇文档`
+        : status
+          ? `${status.workspaces} 个工作区 · ${status.sessions} 个会话 · ${status.documents} 篇文档`
+          : '正在读取索引'
       const when = status && status.lastIndexedAt ? relativeTime(new Date(status.lastIndexedAt).getTime()) : '尚未索引'
 
       return h(
@@ -1294,22 +1877,8 @@ window.__ModuleLoader__.load({
           h(
             'div',
             { className: 'dsh-dl-push' },
-            isSearching
-              ? h(
-                  'button',
-                  {
-                    type: 'button',
-                    className: 'dsh-dl-btn',
-                    onClick: () => {
-                      setResults(null)
-                      setQuery('')
-                    },
-                  },
-                  '返回目录',
-                )
-              : null,
             h('button', { type: 'button', className: 'dsh-dl-btn', onClick: rebuild, disabled: busy },
-              busy ? '处理中…' : '重建索引'),
+              busy ? '处理中…' : '刷新'),
           ),
         ),
         h(
@@ -1336,58 +1905,92 @@ window.__ModuleLoader__.load({
               onChange: (event) => setQuery(event.target.value),
             }),
           ),
+          isSearching
+            ? h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'dsh-dl-btn',
+                  onClick: () => {
+                    setResults(null)
+                    setQuery('')
+                  },
+                },
+                '返回目录',
+              )
+            : null,
           h('button', { type: 'button', className: 'dsh-dl-btn', onClick: runSearch, disabled: busy }, '搜索'),
         ),
         error ? h('div', { className: 'dsh-dl-error' }, error) : null,
         h(
           'div',
-          { className: 'dsh-dl-scroll' },
+          { className: 'dsh-dl-body' },
+          h(
+            'aside',
+            { className: 'dsh-dl-rail', 'aria-label': '文档库节点' },
+            railButton('recent', h(ClockIcon), '最近', recentDocs.length),
+            railButton('favorites', h(StarIcon), '我的收藏', favoriteDocs.length),
+            railButton('production', h(FolderIcon), '本地产物', treeDocs.length),
+            h('div', { className: 'dsh-dl-railtitle' }, '分组'),
+            workspaceGroups.length
+              ? workspaceGroups.map((workspace) => railButton(
+                  `ws:${workspace.id}`,
+                  h(FolderIcon),
+                  workspace.title,
+                  workspace.count,
+                  'dsh-dl-navgroup',
+                ))
+              : h('div', { className: 'dsh-dl-railnote' }, '暂无工作区'),
+          ),
           h(
             'div',
-            { className: 'dsh-dl-thead' },
+            { className: 'dsh-dl-mainpane' },
             h(
               'div',
-              { className: 'dsh-dl-check' },
-              visibleKeys.length
-                ? h('input', {
-                    type: 'checkbox',
-                    checked: allSelected,
-                    'aria-label': '全选',
-                    onChange: () => toggleMany(visibleKeys, !allSelected),
-                  })
-                : null,
+              { className: 'dsh-dl-scroll' },
+              h(
+                'div',
+                { className: 'dsh-dl-thead' },
+                h(
+                  'div',
+                  { className: 'dsh-dl-check' },
+                  visibleKeys.length
+                    ? h('input', {
+                        type: 'checkbox',
+                        checked: allSelected,
+                        'aria-label': '全选',
+                        onChange: () => toggleMany(visibleKeys, !allSelected),
+                      })
+                    : null,
+                ),
+                h('div', null, '名称'),
+                h('div', null, '类型'),
+                h('div', null, '工作区'),
+                h('div', null, node === 'favorites' && !isSearching ? '收藏时间' : '时间'),
+                h('div', null, '大小'),
+              ),
+              body,
             ),
-            h('div', null, '名称'),
-            h('div', null, '类型'),
-            h('div', null, '工作区'),
-            h('div', null, '时间'),
-            h('div', null, '大小'),
+            h(SelectionBar, {
+              count: selection.size,
+              onAdd: addToTask,
+              onClear: () => setSelection(new Set()),
+              targetHint: composerState.sessionId
+                ? '把选中的文档作为 @ 引用加入当前对话的输入框'
+                : '把选中的文档写成一段引用，便于粘贴到对话',
+            }),
           ),
-          body,
         ),
-        h(SelectionBar, {
-          count: selection.size,
-          onAdd: addToTask,
-          onClear: () => setSelection(new Set()),
-          targetHint: composerState.sessionId
-            ? '把选中的文档作为 @ 引用加入当前对话的输入框'
-            : '把选中的文档写成一段引用，便于粘贴到对话',
-        }),
-        toast ? h('div', { className: 'dsh-dl-toast' }, toast) : null,
-        open
+        activeDoc
           ? h(DocumentDialog, {
-              doc: open,
-              onClose: () => setOpen(null),
-              onCopy: (text) => {
-                try {
-                  navigator.clipboard.writeText(text)
-                  flash('引用已复制')
-                } catch {
-                  flash('复制失败')
-                }
-              },
+              doc: activeDoc,
+              favorite: favorites.has(activeDoc.key),
+              onToggleFavorite: (doc) => toggleFavorite(doc.key),
+              onClose: () => setActiveDoc(null),
+              onAddToTask: addActiveDocToTask,
             })
           : null,
+        toast ? h('div', { className: 'dsh-dl-toast' }, toast) : null,
       )
     }
 
