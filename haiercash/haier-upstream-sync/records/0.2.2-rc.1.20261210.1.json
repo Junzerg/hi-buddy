@@ -1,9 +1,9 @@
 {
   "version": "0.2.2-rc.1.20261210.1",
-  "sourceCommit": "8f96d2788411e81db0dbf934ee3e834dffdae4ea",
+  "sourceCommit": "ab535be7e5a5bd7c3ebd28f9d7556e0189587a4d",
   "sourceBranch": "dev/xieyang",
   "status": "prepared",
-  "notes": "Windows x64 unsigned package from dev/xieyang for local installation verification. Hi-Buddy login and the connector market both use https://aidea-buddy-app.haierxj.com. Mac build deferred. Not for publication.",
+  "notes": "Windows x64 unsigned package from dev/xieyang for local installation verification. Hi-Buddy login and the connector market both use https://aidea-buddy-app.haierxj.com. The pin includes the owner-only classification for account/ensureSessionTicket; 8f96d2788411e81db0dbf934ee3e834dffdae4ea does not pass the client compiler. Mac build deferred. Not for publication.",
   "targets": {
     "win-x64": {
       "status": "building",
@@ -88,7 +88,7 @@
   "serverPrerequisites": {
     "hiBuddyLogin": {
       "status": "pending",
-      "sourceCommit": "8f96d2788411e81db0dbf934ee3e834dffdae4ea",
+      "sourceCommit": "ab535be7e5a5bd7c3ebd28f9d7556e0189587a4d",
       "requirement": "The installed client signs in through hiBuddyLogin against https://aidea-buddy-app.haierxj.com, discovers models, and sends a text conversation. The connector market uses the same host."
     }
   },
