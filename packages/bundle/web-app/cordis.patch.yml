@@ -51,7 +51,7 @@
     - id: hi-buddy-account-platform
       name: 'hi-buddy-account-platform'
       config:
-        endpoint: https://ai-mate-hibuddy.haierxj.cn
+        endpoint: https://aidea-buddy-app.haierxj.com
 
     # Hi-Buddy 连接器市场（Host + Web Client）：侧边栏"连接器"面板与会话票鉴权的
     # MCP 控制面。apiBaseUrl 与账号 endpoint 同钉生产 hibuddy-server（kit 与宿主
@@ -59,7 +59,7 @@
     - id: hi-buddy-connector-kit
       name: 'hi-buddy-connector-kit'
       config:
-        apiBaseUrl: https://ai-mate-hibuddy.haierxj.cn
+        apiBaseUrl: https://aidea-buddy-app.haierxj.com
 
     - id: session-pool
       name: hi-buddy-session-pool-kit
