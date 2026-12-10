@@ -1,0 +1,106 @@
+{
+  "version": "0.2.2-rc.1.20261210.1",
+  "sourceCommit": "8f96d2788411e81db0dbf934ee3e834dffdae4ea",
+  "sourceBranch": "dev/xieyang",
+  "status": "prepared",
+  "notes": "Windows x64 unsigned package from dev/xieyang for local installation verification. Hi-Buddy login and the connector market both use https://aidea-buddy-app.haierxj.com. Mac build deferred. Not for publication.",
+  "targets": {
+    "win-x64": {
+      "status": "building",
+      "signing": "unsigned",
+      "buildCommit": null,
+      "buildDirty": null,
+      "installer": null,
+      "bytes": null,
+      "sha256": null,
+      "archive": null,
+      "archiveSha256": null,
+      "signingVerified": false,
+      "installationVerified": false,
+      "acceptance": "pending: fresh installation, startup and restart persistence, Hi-Buddy login and model discovery against https://aidea-buddy-app.haierxj.com, a text conversation, connector market on the same host, Office preview, and the packaged plugin defaults (Claude, glossary, doclib, account platform, and connector market enabled; session pool disabled). Check dshBuildCommit against sourceCommit and dshBuildDirty is false. Local verification only; do not publish.",
+      "expectedInstaller": "HiBuddy-0.2.2-rc.1.20261210.1-win-x64-unsigned.exe",
+      "expectedArchive": "lingxi-office-release-0.2.2-rc.1.20261210.1.tar.gz"
+    },
+    "mac-arm64": {
+      "status": "pending",
+      "signing": "signed-notarized",
+      "buildCommit": null,
+      "buildDirty": null,
+      "installer": null,
+      "bytes": null,
+      "sha256": null,
+      "archive": null,
+      "archiveSha256": null,
+      "signingVerified": false,
+      "installationVerified": false,
+      "acceptance": "pending: Mac build deferred for this version.",
+      "expectedInstaller": "HiBuddy-0.2.2-rc.1.20261210.1-mac-arm64.dmg",
+      "expectedArchive": "lingxi-office-release-0.2.2-rc.1.20261210.1-mac-arm64.tar.gz"
+    }
+  },
+  "plugins": {
+    "hi-buddy-claude-kit": {
+      "version": "0.1.0-alpha.20",
+      "enabled": true,
+      "archive": "haiercash/builtin-plugins/hi-buddy-claude-kit-0.1.0-alpha.20.tgz",
+      "sha256": "665dc387665e792e71c58b41f9cbe627db9ef5a2a0f0161e5e5a583ccf5362f0",
+      "sourceCommit": "6a55eddc7bd3b40001a7e4e7f79a1cd6c033a361"
+    },
+    "hi-buddy-glossary-kit": {
+      "version": "0.3.0-rc.2",
+      "enabled": true,
+      "archive": "haiercash/builtin-plugins/hi-buddy-glossary-kit-0.3.0-rc.2.tgz",
+      "sha256": "416139ca33e84373325d55139fc1214ccf4999d99ee9364f0e4f6640ba72e3cb",
+      "sourceCommit": "9774aceeb5698def4948230b812850d53a0a87a2"
+    },
+    "hi-buddy-session-pool-kit": {
+      "version": "0.2.2",
+      "enabled": false,
+      "archive": "haiercash/builtin-plugins/hi-buddy-session-pool-kit-0.2.2.tgz",
+      "sha256": "a9c6c149df06c33148a463cf16c973ecf7f1268c10c278c4347b56b24f7d0abd",
+      "sourceCommit": "9774aceeb5698def4948230b812850d53a0a87a2"
+    },
+    "@local/dsh-plugin-doclib": {
+      "version": "0.1.1",
+      "enabled": true,
+      "archive": "haiercash/builtin-plugins/local-dsh-plugin-doclib-0.1.1.tgz",
+      "sha256": "c3ccedc42d8479be5d4b43e60505d3f26eabbc491d22c18388c23dd28e0695f7",
+      "sourceCommit": "a23716228e456d34cdd59f768bf1428801c8d311"
+    },
+    "hi-buddy-account-platform": {
+      "version": "0.1.0",
+      "enabled": true,
+      "archive": "haiercash/builtin-plugins/hi-buddy-account-platform-0.1.0.tgz",
+      "sha256": "50eb6c86eec0d8432ddbd144ebf7630f013eb3d2ff441a1d356039c11317ee6d",
+      "sourceCommit": "36af916b63cf82ff9a4a1f3b028f497dbde2789b"
+    },
+    "hi-buddy-connector-kit": {
+      "version": "0.1.0",
+      "enabled": true,
+      "archive": "haiercash/builtin-plugins/hi-buddy-connector-kit-0.1.0.tgz",
+      "sha256": "992787de5585f628428030cdd6d687979700dcc154a4abe76e0726af52b1ab24",
+      "sourceCommit": "57bf0b3c8cc1cc2c8008178564d83d2a49e7bdcf"
+    }
+  },
+  "checks": {
+    "targetNetwork": "pending: installed Windows client acceptance"
+  },
+  "serverPrerequisites": {
+    "hiBuddyLogin": {
+      "status": "pending",
+      "sourceCommit": "8f96d2788411e81db0dbf934ee3e834dffdae4ea",
+      "requirement": "The installed client signs in through hiBuddyLogin against https://aidea-buddy-app.haierxj.com, discovers models, and sends a text conversation. The connector market uses the same host."
+    }
+  },
+  "publication": {
+    "mode": "together",
+    "requiredTargets": [
+      "win-x64",
+      "mac-arm64"
+    ],
+    "status": "pending",
+    "requireBothInstallationsVerified": true,
+    "cutoverVerified": false
+  },
+  "published": false
+}
