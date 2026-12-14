@@ -455,7 +455,8 @@
         thresholds: [3, 5, 8]
         argumentsPreviewChars: 500
 
-    # Desktop uses the intranet tools gateway with the same credential as company chat.
+    # Desktop uses the tools gateway on the production hiBuddy domain with the
+    # same credential as company chat.
     # The Web app composes tool-web per agent preset instead of using the host row below.
     - id: web
       name: '@deepseek-ai/dsh-web'
@@ -472,7 +473,7 @@
       name: '@deepseek-ai/dsh-web-deepseek-api'
       config:
         apiKeyEnv: !!js "ctx.get('profileContext')?.name === 'desktop' ? 'COMPANY_GATEWAY_API_KEY' : 'DEEPSEEK_API_KEY'"
-        baseURL: !!js "ctx.get('profileContext')?.name === 'desktop' ? 'http://172.28.236.3:18082/v1/tools' : 'https://api.deepseek.com/v1/tools'"
+        baseURL: !!js "ctx.get('profileContext')?.name === 'desktop' ? 'https://aidea-buddy-app.haierxj.com/v1/tools' : 'https://api.deepseek.com/v1/tools'"
         count: 10
 
     - id: web-fetch-http
