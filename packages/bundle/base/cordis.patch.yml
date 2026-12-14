@@ -137,7 +137,7 @@
             apiKeyEnv: COMPANY_GATEWAY_API_KEY
             accountRequired: true
             api: anthropic-messages
-            baseURL: http://ai-gateway.haierxj.cn
+            baseURL: http://ploto-llm-gw.haierxj.com
             models: []
 
     - id: session-persistence-jsonl

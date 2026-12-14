@@ -62,8 +62,9 @@ export function simulatorPatch(
         apiKeyEnv: COMPANY_GATEWAY_API_KEY
         accountRequired: true
         api: anthropic-messages
-        # dev hostname: this checkout cannot resolve ai-gateway.haierxj.cn; the
-        # production base patch keeps ai-gateway (kit repo design doc
+        # dev hostname: this checkout cannot reach the production gateway
+        # (ploto-llm-gw.haierxj.com); the production base patch keeps the
+        # real gateway (kit repo design doc
         # 2026-11-19-hibuddy-gateway-key-provisioning-design.md, 实现期偏差 #3).
         baseURL: http://office.haierxj.cn
         models: []

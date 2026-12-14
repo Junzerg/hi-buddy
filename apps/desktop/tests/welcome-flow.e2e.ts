@@ -140,7 +140,7 @@ describe.skipIf(!existsSync(builtHost))('built Desktop welcome flow', () => {
         dsh: project,
       })
       await manager.applyRelease()
-      writeFileSync(join(paths.profile, 'cordis.patch.yml'), `- id: webserver\n  config:\n    host: 127.0.0.1\n    port: 0\n- id: deepseek-account\n  config:\n    companyLogin: ${mode === 'company'}\n    desktopPlatform: ${process.platform === 'win32' ? 'win32' : 'darwin'}\n    companyLoginEndpoint: ${platform.origin}/company-login/exchange\n    inferenceOrigin: ${mode === 'legacy' ? 'https://api.deepseek.com' : 'http://ai-gateway.haierxj.cn'}\n    platformOrigin: ${platform.origin}\n    allowLoopbackHttp: true\n    requestHeaders:\n      Cookie: test_gate=synthetic\n`)
+      writeFileSync(join(paths.profile, 'cordis.patch.yml'), `- id: webserver\n  config:\n    host: 127.0.0.1\n    port: 0\n- id: deepseek-account\n  config:\n    companyLogin: ${mode === 'company'}\n    desktopPlatform: ${process.platform === 'win32' ? 'win32' : 'darwin'}\n    companyLoginEndpoint: ${platform.origin}/company-login/exchange\n    inferenceOrigin: ${mode === 'legacy' ? 'https://api.deepseek.com' : 'http://ploto-llm-gw.haierxj.com'}\n    platformOrigin: ${platform.origin}\n    allowLoopbackHttp: true\n    requestHeaders:\n      Cookie: test_gate=synthetic\n`)
       if (mode === 'legacy') writeFileSync(join(paths.profile, 'cordis.patch.yml'),
         readFileSync(join(paths.profile, 'cordis.patch.yml'), 'utf8') + '- id: llm-pi-ai\n  disabled: true\n- id: llm-deepseek\n  disabled: false\n')
       if (mode === 'company-upgrade') {
@@ -215,7 +215,7 @@ describe.skipIf(!existsSync(builtHost))('built Desktop welcome flow', () => {
         // Replace only the external gateway; credentials, discovery, settings and provider registration use the built Host.
         const redirectGateway = `const original = globalThis.fetch; globalThis.fetch = (input, init) => {
         const url = new URL(input instanceof Request ? input.url : input);
-        return original(['http://ai-gateway.haierxj.cn', 'http://172.28.236.3:18765'].includes(url.origin)
+        return original(['http://ploto-llm-gw.haierxj.com', 'http://172.28.236.3:18765'].includes(url.origin)
           ? new URL(url.pathname + url.search, '${platform.origin}') : input, init);
       };`
         vi.stubEnv('NODE_OPTIONS', `--import=data:text/javascript,${encodeURIComponent(redirectGateway)}`)

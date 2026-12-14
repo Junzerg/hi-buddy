@@ -12,13 +12,13 @@ date: 2026-11-09
 
 ## 默认网关与模型来源
 
-默认模型服务为 `http://ai-gateway.haierxj.cn`，使用 Anthropic Messages 协议；地址与协议由产品方确认。插件默认复用 app 同步得到的该网关 Anthropic Messages 模型目录，保留模型原始 ID，不按 Claude 模型名称过滤，也不把显示名称作为请求模型 ID。“Anthropic”在这里表示接口协议，不表示模型来自 Anthropic；DeepSeek、GLM 等模型的 Claude Code 兼容性需要逐项验证。
+默认模型服务为 `http://ploto-llm-gw.haierxj.com`，使用 Anthropic Messages 协议；地址与协议由产品方确认。插件默认复用 app 同步得到的该网关 Anthropic Messages 模型目录，保留模型原始 ID，不按 Claude 模型名称过滤，也不把显示名称作为请求模型 ID。“Anthropic”在这里表示接口协议，不表示模型来自 Anthropic；DeepSeek、GLM 等模型的 Claude Code 兼容性需要逐项验证。
 
 插件在 Host 侧读取选定服务、模型和凭据引用，再向所启动的 Claude 子进程显式传递配置。app 设置不是 Claude CLI 的配置文件，不能依赖 CLI 自动读取。
 
 | app 配置 | Claude 执行配置 |
 |---|---|
-| 网关根地址 | `ANTHROPIC_BASE_URL=http://ai-gateway.haierxj.cn`，不追加消息接口路径 |
+| 网关根地址 | `ANTHROPIC_BASE_URL=http://ploto-llm-gw.haierxj.com`，不追加消息接口路径 |
 | 所选模型原始 ID | SDK 的显式 `model` 或 CLI 的显式模型参数；环境方式对应 `ANTHROPIC_MODEL` |
 | 网关认证方式与凭据引用 | Host 解析凭据后，按实际认证方式传递 `ANTHROPIC_AUTH_TOKEN`（Bearer）或 `ANTHROPIC_API_KEY`（x-api-key），不猜测、不同时混用 |
 
