@@ -23540,7 +23540,7 @@ packages:
     hasBin: true
 
   hi-buddy-account-platform@file:haiercash/builtin-plugins/hi-buddy-account-platform-0.1.0.tgz:
-    resolution: {integrity: sha512-lzPAbO9JKP4D0DVhtYtSHin/oiHTxXRInWj2IYOwlVDJv3ef0xT2VkukeQ9Gj4JyQLWcvAJS18f/sLatGgM4SQ==, tarball: file:haiercash/builtin-plugins/hi-buddy-account-platform-0.1.0.tgz}
+    resolution: {integrity: sha512-3dqFXoikwPUsSae5HqKLlgcheYvoJhMQAtmfZZ1KkxYxe0Xpebz1rzFtgbnZuY56Ze0SR/eS+olX2GxADFdjcg==, tarball: file:haiercash/builtin-plugins/hi-buddy-account-platform-0.1.0.tgz}
     version: 0.1.0
     engines: {node: '>=20'}
     peerDependencies:
