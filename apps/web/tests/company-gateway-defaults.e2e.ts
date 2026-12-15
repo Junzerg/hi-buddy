@@ -20,7 +20,7 @@ it('shows Anthropic Messages and the gateway root for the built-in company provi
   await dialog.getByRole('button', { name: '模型', exact: true }).click()
   await dialog.getByRole('button', { name: '编辑 HaierCash (company-gateway)', exact: true }).click()
   await dialog.getByText('自定义设置', { exact: true }).click()
-  expect(await dialog.getByLabel('API 地址', { exact: true }).getAttribute('placeholder')).toContain('http://ai-gateway.haierxj.cn')
+  expect(await dialog.getByLabel('API 地址', { exact: true }).getAttribute('placeholder')).toContain('http://ploto-llm-gw.haierxj.com')
   expect(await dialog.getByLabel('API 协议', { exact: true }).inputValue()).toBe('anthropic-messages')
   expect(console.pageErrors).toEqual([])
   const artifacts = fileURLToPath(new URL('../../../.artifacts/company-gateway/', import.meta.url))

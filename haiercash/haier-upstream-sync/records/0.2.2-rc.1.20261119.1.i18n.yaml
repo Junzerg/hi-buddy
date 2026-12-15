@@ -3,11 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write haiercash/haier-upstream-sync/records/0.2.2-rc.1.20261119.1.md
 /:
-  en: cb3f91d54eee30e5
-  zh: cb3f91d54eee30e5
-/description-hibuddy-0-2-2-rc-1-20261119-1-keeps-the-deep-brand-blue-for-the-login-button-in-the-dark-theme-and-publishes-windows-first:
-  en: 1c462452f2c53957
-  zh: 0a3fa4585f58f444
+  en: e0622881ec5d854d
+  zh: e7276d57edf5f508
 /hibuddy-0-2-2-rc-1-20261119-1:
   en: 66e281b4314f7376
   zh: e0681fde24573cf6

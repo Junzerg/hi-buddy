@@ -223,7 +223,7 @@ export class PlatformAccount extends DeepSeekAccount {
   }
 
   async [Service.init](): Promise<void> {
-    // [hiBuddy] The stored grant is a lingxi session ticket with a lingxi issuer; this
+    // [hiBuddy] The stored grant is a hibuddy session ticket with a hibuddy issuer; this
     // provider's platform-origin cleanup must not delete it.
     if (this.hiBuddyLogin) return
     const record = await this.ctx.credentials.readRecord(KEY)
@@ -487,6 +487,26 @@ export class PlatformAccount extends DeepSeekAccount {
       if (['localhost', '127.0.0.1', '[::1]'].includes(issuer.hostname)) return undefined
     } else if (issuer.origin !== this.origin) return undefined
     return result.data.token
+  }
+
+  /**
+   * Renew the session credential when near/past expiry and refresh the gateway
+   * model plane; the client heartbeat calls this. No-op outside the Hi-Buddy
+   * chain (only its delegate implements it; the platform and company chains
+   * authenticate per-request instead). Renewal past the absolute cap settles
+   * the account to signed-out in the delegate instead of surfacing an error;
+   * the only rejection this layer observes is a missing delegate mount.
+   */
+  async ensureSessionTicket(): Promise<void> {
+    if (!this.hiBuddyLogin) return
+    try { await this.hiBuddyDelegate().ensureSessionTicket() }
+    catch (error) {
+      // The kit's hygiene pass settles its own failures and never rejects, so
+      // this catch only ever sees the delegate wiring error; log it instead of
+      // letting the client's silent swallow hide a broken mount.
+      console.error('[deepseek-account] session heartbeat skipped',
+        { stage: 'ensure-session-ticket', reason: error instanceof Error ? error.message : 'non-error rejection' })
+    }
   }
 
   override async startSignIn(client: AccountClientMetadata, callbackOrigin: string, loginSource: 'web' | 'desktop'): Promise<AccountView> {
