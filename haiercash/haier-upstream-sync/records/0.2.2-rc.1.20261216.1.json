@@ -1,0 +1,106 @@
+{
+  "version": "0.2.2-rc.1.20261216.1",
+  "sourceCommit": "2a14ea605cd844a908ba5e3cb31f4e23e334c3f4",
+  "sourceBranch": "dev/test",
+  "status": "prepared",
+  "notes": "Windows x64 unsigned package from dev/test for local installation verification. The source merges dev/xieyang into dev/test, so it includes the refreshed account plugin and document library 0.1.2. Hi-Buddy login and the connector market both use https://aidea-buddy-app.haierxj.com. The packaged company-gateway default is http://ploto-llm-gw.haierxj.com. The account plugin overwrites that address when the gateway-key response includes a baseURL, and keeps it when the field is absent. The desktop product name is AIdeaBuddy; the installer file name stays HiBuddy. Mac build deferred. Not for publication.",
+  "targets": {
+    "win-x64": {
+      "status": "building",
+      "signing": "unsigned",
+      "buildCommit": null,
+      "buildDirty": null,
+      "installer": null,
+      "bytes": null,
+      "sha256": null,
+      "archive": null,
+      "archiveSha256": null,
+      "signingVerified": false,
+      "installationVerified": false,
+      "acceptance": "pending: fresh installation, startup and restart persistence, Hi-Buddy login and model discovery against https://aidea-buddy-app.haierxj.com, a text conversation through the company gateway. The packaged default is http://ploto-llm-gw.haierxj.com; a gateway-key response that includes baseURL overwrites that address, and a response without the field keeps it. Connector market on the account host, Office preview, document library 0.1.2 (favorites, refresh, and the document browser), and the packaged plugin defaults (Claude, glossary, doclib, account platform, and connector market enabled; session pool disabled). The installed product name is AIdeaBuddy. Check dshBuildCommit against sourceCommit and dshBuildDirty is false. Local verification only; do not publish.",
+      "expectedInstaller": "HiBuddy-0.2.2-rc.1.20261216.1-win-x64-unsigned.exe",
+      "expectedArchive": "lingxi-office-release-0.2.2-rc.1.20261216.1.tar.gz"
+    },
+    "mac-arm64": {
+      "status": "pending",
+      "signing": "signed-notarized",
+      "buildCommit": null,
+      "buildDirty": null,
+      "installer": null,
+      "bytes": null,
+      "sha256": null,
+      "archive": null,
+      "archiveSha256": null,
+      "signingVerified": false,
+      "installationVerified": false,
+      "acceptance": "pending: Mac build deferred for this version.",
+      "expectedInstaller": "HiBuddy-0.2.2-rc.1.20261216.1-mac-arm64.dmg",
+      "expectedArchive": "lingxi-office-release-0.2.2-rc.1.20261216.1-mac-arm64.tar.gz"
+    }
+  },
+  "plugins": {
+    "hi-buddy-claude-kit": {
+      "version": "0.1.0-alpha.20",
+      "enabled": true,
+      "archive": "haiercash/builtin-plugins/hi-buddy-claude-kit-0.1.0-alpha.20.tgz",
+      "sha256": "665dc387665e792e71c58b41f9cbe627db9ef5a2a0f0161e5e5a583ccf5362f0",
+      "sourceCommit": "5463d61cbf2dd338708d4657d06f1ef00d434815"
+    },
+    "hi-buddy-glossary-kit": {
+      "version": "0.3.0-rc.2",
+      "enabled": true,
+      "archive": "haiercash/builtin-plugins/hi-buddy-glossary-kit-0.3.0-rc.2.tgz",
+      "sha256": "416139ca33e84373325d55139fc1214ccf4999d99ee9364f0e4f6640ba72e3cb",
+      "sourceCommit": "6f4b0aa769ba9cc593c4d194e2eafa7d36e0823b"
+    },
+    "hi-buddy-session-pool-kit": {
+      "version": "0.2.2",
+      "enabled": false,
+      "archive": "haiercash/builtin-plugins/hi-buddy-session-pool-kit-0.2.2.tgz",
+      "sha256": "a9c6c149df06c33148a463cf16c973ecf7f1268c10c278c4347b56b24f7d0abd",
+      "sourceCommit": "6f4b0aa769ba9cc593c4d194e2eafa7d36e0823b"
+    },
+    "@local/dsh-plugin-doclib": {
+      "version": "0.1.2",
+      "enabled": true,
+      "archive": "haiercash/builtin-plugins/local-dsh-plugin-doclib-0.1.2.tgz",
+      "sha256": "72998fbebe1f3d9b4deb579552456767bd8845899c4b06736180c427db3ec641",
+      "sourceCommit": "9f3c64ecba47d914cfc605f38917c918622f02de"
+    },
+    "hi-buddy-account-platform": {
+      "version": "0.1.0",
+      "enabled": true,
+      "archive": "haiercash/builtin-plugins/hi-buddy-account-platform-0.1.0.tgz",
+      "sha256": "017e0bb7025539505caf8cc513064c33d09e3dba6fbddd992bc34a1b9bb2386e",
+      "sourceCommit": "0375c7b503b55a314b9cf4ce795279a64d861e49"
+    },
+    "hi-buddy-connector-kit": {
+      "version": "0.1.0",
+      "enabled": true,
+      "archive": "haiercash/builtin-plugins/hi-buddy-connector-kit-0.1.0.tgz",
+      "sha256": "992787de5585f628428030cdd6d687979700dcc154a4abe76e0726af52b1ab24",
+      "sourceCommit": "57bf0b3c8cc1cc2c8008178564d83d2a49e7bdcf"
+    }
+  },
+  "checks": {
+    "targetNetwork": "pending: installed Windows client acceptance"
+  },
+  "serverPrerequisites": {
+    "hiBuddyLogin": {
+      "status": "pending",
+      "sourceCommit": "2a14ea605cd844a908ba5e3cb31f4e23e334c3f4",
+      "requirement": "The installed client signs in through hiBuddyLogin against https://aidea-buddy-app.haierxj.com, discovers models, and sends a text conversation through the company gateway. The packaged default is http://ploto-llm-gw.haierxj.com. A gateway-key response that includes baseURL overwrites that address; a response without the field keeps it. The connector market uses the account host."
+    }
+  },
+  "publication": {
+    "mode": "together",
+    "requiredTargets": [
+      "win-x64",
+      "mac-arm64"
+    ],
+    "status": "pending",
+    "requireBothInstallationsVerified": true,
+    "cutoverVerified": false
+  },
+  "published": false
+}
