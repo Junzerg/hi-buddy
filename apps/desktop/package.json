@@ -50,6 +50,7 @@
   },
   "dependencies": {
     "electron-updater": "^6.8.9",
+    "koffi": "3.1.1",
     "semver": "^7.8.5",
     "ws": "^8.21.3",
     "@deepseek-ai/dsh-api-gateway": "workspace:*",
@@ -73,7 +74,6 @@
     "electron-builder": "^26.17.0",
     "extract-zip": "^2.0.1",
     "js-yaml": "^4.3.2",
-    "koffi": "3.1.1",
     "pnpm": "11.28.5",
     "sharp": "0.35.5",
     "typescript": "^6.0.3",

@@ -31,7 +31,7 @@ The Client entry provides `ClientWorkspaceModel` and `createWorkspaceStateStream
 <a id="first-use-workspace"></a>
 ### First-use Workspace
 
-`workspace.initializeDefault()` returns the durable default Workspace; the Client service exposes it as `workspaces.initializeDefault(signal?)`. It takes no request: the Host chooses the directory, and the registry derives the initial title from its final path segment. Packaged Windows Desktop uses a sibling of the installation directory named `<install-folder>-workspace`. If it cannot create or open that directory, it offers folder selection without falling back to Documents. Other Hosts use `<Documents>/HiBuddy/default-workspace`, including remote Web Hosts. Linux system lookup requires `xdg-user-dir` with an enabled Documents directory; Hosts without it must configure `documentsDirectory` or use the folder picker.
+`workspace.initializeDefault()` returns the durable default Workspace; the Client service exposes it as `workspaces.initializeDefault(signal?)`. It takes no request: the Host chooses the directory, and the registry derives the initial title from its final path segment. A packaged Windows Desktop running inside the DataCloak secure space uses a sibling of the installation directory named `<install-folder>-workspace`. If it cannot create or open that directory, it offers folder selection without falling back to Documents. In every other case, including Windows Desktop outside the secure space, remote Web Hosts, and macOS/Linux, the Host uses `<Documents>/HiBuddy/default-workspace`. Linux system lookup requires `xdg-user-dir` with an enabled Documents directory; Hosts without it must configure `documentsDirectory` or use the folder picker.
 
 The [Workspace registry](../../workspace/workspace/README.md#first-use-workspace) owns eligibility, directory creation, and durable initialization. An existing default Workspace is returned without another Documents lookup and is never renamed or relocated. Ineligible first use returns `undefined`, so startup can leave directory selection to the user. Lookup and creation failures use standard Remote error handling. Initialization creates no Session and sends no message.
 
@@ -39,7 +39,7 @@ The [Workspace registry](../../workspace/workspace/README.md#first-use-workspace
 
 | Configuration | Default | Purpose |
 | --- | --- | --- |
-| `documentsDirectory` | System Documents directory | Fully qualified Host Documents override; ignored when packaged Windows Desktop supplies the workspace path |
+| `documentsDirectory` | System Documents directory | Fully qualified Host Documents override; ignored when packaged Windows Desktop inside the secure space supplies the workspace path |
 | `documentsLookupTimeoutMs` | `10000` | Positive maximum duration of OS directory lookup, in milliseconds |
 
 Documents lookup holds the registry mutation queue, so other Workspace mutations, including registration of a picked directory, can wait up to `documentsLookupTimeoutMs`. Cancellation can stop the lookup; after resolution succeeds, it does not roll back creation or registration.

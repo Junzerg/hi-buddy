@@ -109,6 +109,7 @@ description: "上游同步时需要保留的公司行为、代码入口与验收
 - 无显式 /D= 且登记路径不在受管盘时，默认安装目录改写为受管盘下的 `X:\Programs\<产品名>`；显式 /D= 优先，指向非受管盘时拒绝安装（静默安装以退出码 2 退出，交互式安装被提示阻止）。
 - 空间文案为 fork 独有内联双语字符串，不经 locale 流水线校验，中英文须同步修改。
 - 空间防护（检测、默认改写、拦截）不得因上游合并丢失；接线静默缺失即防护失效，每次合并后须验证空间防护仍被调用。
+- 默认工作区目录策略（与安全空间安装防护联动）：仅 Windows 打包桌面版在安全空间内时，默认工作区落在安装目录同级 `<安装目录父级>\<安装文件夹名>-workspace`；安全空间外、macOS/Linux、未打包开发运行及远程/Web Host 均使用 `<Documents>/HiBuddy/default-workspace`（存盘标题 `default-workspace`，界面本地化为默认工作区）。运行时检测 [secure-space.ts](../../apps/desktop/src/secure-space.ts) 与安装器 space.nsh 共用同一判据（`diskpath_setting.txt` 存在且固定盘卷标后缀为“本地空间”，经 kernel32 读取，不用 WMI/CIM 或脚本宿主），探测异常 fail-closed 按在空间内处理；已有默认工作区登记不会被迁移或重建。
 - 真实空间内的检测链路（diskpath_setting.txt、卷标后缀、WMI Size 为空或为 0 的固定盘）与手工验收清单以 space.nsh 头注释为准。与 HAIER-009 的交互：空间内更新宿主机登记的 C:\ 旧安装时，既触发本条的默认路径改写，仍须满足 HAIER-009 的旧程序名兼容与路径限定进程检查。
 
 <a id="maintenance"></a>

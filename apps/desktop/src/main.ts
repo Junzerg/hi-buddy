@@ -26,6 +26,7 @@ import {
   type MenuItemConstructorOptions,
 } from 'electron'
 import { desktopDefaultWorkspaceEnvironment, resolveDesktopPaths } from './paths.ts'
+import { probeSecureSpace } from './secure-space.ts'
 import { DesktopProjectManager } from './project-manager.ts'
 import { DesktopHostFatalError, DesktopHostProcess, DesktopHostUncleanExitError } from './host-process.ts'
 import { DesktopPlatformView, PLATFORM_IPC, platformBounds } from './platform-view.ts'
@@ -391,7 +392,16 @@ async function main(): Promise<void> {
     return result.environment
   })
   let hostEnvironment: NodeJS.ProcessEnv = process.env
-  const prepareHostEnvironment = async (): Promise<void> => { hostEnvironment = await loginShell }
+  let inSecureSpace = false
+  let secureSpaceProbe: Promise<boolean> | undefined
+  const prepareHostEnvironment = async (): Promise<void> => {
+    const [environment, secure]: [NodeJS.ProcessEnv, boolean] = await Promise.all([
+      loginShell,
+      secureSpaceProbe ??= probeSecureSpace({ packaged: app.isPackaged, platform: process.platform }),
+    ])
+    hostEnvironment = environment
+    inSecureSpace = secure
+  }
   let quitting = false
   let startup: Promise<void> | undefined
   let workspaceRecovery: Promise<void> | undefined
@@ -522,7 +532,7 @@ async function main(): Promise<void> {
     const host = new DesktopHostProcess(resources.node, resources.dsh, activeProject,
       hostInspectPort, {
         ...hostEnvironment,
-        ...desktopDefaultWorkspaceEnvironment(app.isPackaged, process.platform, app.getPath('exe')),
+        ...desktopDefaultWorkspaceEnvironment(app.isPackaged, process.platform, app.getPath('exe'), inSecureSpace),
         DSH_CLIENT_VERSION: desktopClientVersion(),
       }, onFailure,
       primaryRuntime,

@@ -51,6 +51,8 @@ const harness = await vi.hoisted(async () => {
   const hosts: FakeHost[] = []
   const handlers = new Map<string, InvokeHandler>()
   let pluginsEnabled = false
+  let inSecureSpace = false
+  const probeSecureSpace = vi.fn(async () => inSecureSpace)
   let prepareUpdate: (() => Promise<boolean>) | undefined
   let publishUpdate: ((state: DesktopUpdateState) => DesktopUpdateState) | undefined
   let preparing = deferred()
@@ -224,6 +226,9 @@ const harness = await vi.hoisted(async () => {
     menu, popup, socketHeaders: vi.fn(), loginShell, readLoginShell, updateCheck, updateDownload, updateInstall,
     platformDispose,
     platformCloseAndWait,
+    probeSecureSpace,
+    get inSecureSpace() { return inSecureSpace },
+    set inSecureSpace(value: boolean) { inSecureSpace = value },
 
     get analyticsEnabled() { return analyticsEnabled },
     set analyticsEnabled(value: boolean) { analyticsEnabled = value; analyticsEnabledListener?.(value) },
@@ -281,6 +286,8 @@ const harness = await vi.hoisted(async () => {
       updateState = { phase: 'idle' }
       updateCheck.mockReset().mockImplementation(async () => updateState)
       loginShell.mockReset().mockImplementation(base => readLoginShell(base))
+      inSecureSpace = false
+      probeSecureSpace.mockReset().mockImplementation(async () => inSecureSpace)
       updateDownload.mockReset().mockImplementation(async () => updateState)
       updateInstall.mockReset().mockImplementation(async () => updateState)
       nativeTheme.themeSource = 'system'; nativeTheme.shouldUseDarkColors = false
@@ -354,6 +361,7 @@ vi.mock('../src/paths.ts', async importOriginal => ({
   ...await importOriginal<typeof import('../src/paths.ts')>(),
   resolveDesktopPaths: () => ({ profile: 'desktop-test-profile' }),
 }))
+vi.mock('../src/secure-space.ts', () => ({ probeSecureSpace: harness.probeSecureSpace }))
 vi.mock('../src/project-manager.ts', () => ({
   DesktopProjectManager: class {
     readonly applyRelease = harness.applyRelease
@@ -2575,6 +2583,7 @@ describe('desktop main startup', () => {
   })
 
   it('prepares recovery offscreen and starts one Host before choosing the first visible window', async () => {
+    harness.inSecureSpace = true
     const getPath = harness.app.getPath.getMockImplementation()!
     harness.app.getPath.mockImplementation(name => name === 'exe' ? 'D:\\Apps\\HiBuddy\\HiBuddy.exe' : getPath(name))
     await import('../src/main.ts')
@@ -2609,6 +2618,20 @@ describe('desktop main startup', () => {
     expect(harness.hosts[0]!.start).toHaveBeenCalledTimes(1)
     expect(harness.windows).toHaveLength(1)
     expect(window.urls).toEqual(['dsh-app://app/'])
+  })
+
+  it.each([true, false])('injects the install-sibling default workspace only inside the secure space (inside=%s)', async (inside) => {
+    harness.inSecureSpace = inside
+    const getPath = harness.app.getPath.getMockImplementation()!
+    harness.app.getPath.mockImplementation(name => name === 'exe' ? 'D:\\Apps\\HiBuddy\\HiBuddy.exe' : getPath(name))
+    await readyForUpdate()
+    expect(harness.probeSecureSpace).toHaveBeenCalledOnce()
+    expect(harness.probeSecureSpace).toHaveBeenCalledWith({ packaged: true, platform: 'win32' })
+    if (inside) {
+      expect(harness.hosts[0]!.environment?.DSH_DESKTOP_DEFAULT_WORKSPACE_DIRECTORY).toBe('D:\\Apps\\HiBuddy-workspace')
+    } else {
+      expect(harness.hosts[0]!.environment?.DSH_DESKTOP_DEFAULT_WORKSPACE_DIRECTORY).toBeUndefined()
+    }
   })
 
   it('prepares an independent plugin profile for the unpackaged Host', async () => {

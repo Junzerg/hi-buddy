@@ -22,6 +22,19 @@
 ; reads through System.IO.DriveInfo (in-process kernel32) because Get-Volume
 ; answers through CIM, whose unsandboxed WMI service reports the host view
 ; where the space suffix is invisible (confirmed in-space 2026-12-23).
+;
+; Runtime mirror: apps/desktop/src/secure-space.ts probes the same two gates
+; when the packaged Windows Desktop starts. Detection contract (keep both
+; sides in sync):
+;   1. %PROGRAMDATA%\DCubeAgent\Config\diskpath_setting.txt exists (existence only);
+;   2. a fixed drive (GetDriveTypeW == 3) carries a volume label ending with
+;      U+672C U+5730 U+7A7A U+95F4 ("本地空间"), compared without trimming;
+;   3. drive identity is read through kernel32, never WMI/CIM, whose
+;      unsandboxed service reports the host view inside the space.
+; scripts/installer-space-logic.mjs mirrors the same gates for the harness.
+; Known risk shared with the installer loop: both call kernel32 synchronously,
+; so a dead or hung fixed drive can block installation or Desktop startup; use
+; koffi's async call form if that is ever reported.
 
 Var InstallerInSpace
 Var InstallerSpaceDrive

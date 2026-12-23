@@ -107,6 +107,7 @@ vi.mock('../src/paths.ts', () => ({
   resolveDesktopPaths: () => ({ profile: '/profile' }),
   desktopDefaultWorkspaceEnvironment: () => ({}),
 }))
+vi.mock('../src/secure-space.ts', () => ({ probeSecureSpace: async () => false }))
 vi.mock('../src/settings.ts', () => ({ readDesktopSettings: () => ({ updates: { allowTestAuthPopupWindow: false } }) }))
 vi.mock('../src/login-shell-environment.ts', async importOriginal => ({
   ...await importOriginal<typeof import('../src/login-shell-environment.ts')>(),
