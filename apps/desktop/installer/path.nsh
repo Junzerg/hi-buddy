@@ -123,6 +123,13 @@ Function InstallerPreflight
     ${If} $InstallerError != ""
         Return
     ${EndIf}
+    ; Inside the secure space the target drive must be managed, updates
+    ; included: the fork-only space.nsh keeps the decision, and outside the
+    ; space it clears the error and returns immediately.
+    Call InstallerCheckManagedSpaceInstall
+    ${If} $InstallerError != ""
+        Return
+    ${EndIf}
     StrCpy $INSTDIR $InstallerPath
     ReadRegStr $0 HKCU "${INSTALL_REGISTRY_KEY}" "InstallLocation"
     StrCpy $1 "0"

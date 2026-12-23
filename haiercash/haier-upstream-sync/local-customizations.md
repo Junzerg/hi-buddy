@@ -21,6 +21,7 @@ This register captures the company customization principles confirmed through re
 - [HAIER-007: language integration principles](#languages)
 - [HAIER-008: development verification integration principles](#development)
 - [HAIER-009: upgrade compatibility integration principles](#upgrade)
+- [HAIER-010: secure-space install protection principles](#secure-space)
 - [Maintenance](#maintenance)
 
 <a id="requirements"></a>
@@ -38,6 +39,7 @@ This register captures the company customization principles confirmed through re
 | HAIER-007 | English and Chinese as the shipped UI language set. | [Language authority](../../scripts/shipped-locales.ts) | Check desktop, installer and Web language selection, new strings and metadata; no unsupported language is silently restored. |
 | HAIER-008 | Company login simulator and separate local Web/Desktop development services. | [Simulator](../haier-simulator/README.md), [Web launcher](../../scripts/dev-web.ts) | Verify local login flow and concurrent launch without service/port confusion. |
 | HAIER-009 | Upgrade compatibility with legacy company executable names and path-scoped process checks. | [Installer lifecycle](../../apps/desktop/installer/lifecycle.nsh) | On Windows, verify upgrade over the previous company build, correct installation-path matching and fresh installation. |
+| HAIER-010 | DataCloak secure-space install protection: installs must land on a managed drive (updates included), and the install is refused when no managed drive can be identified. | [Space implementation](../../apps/desktop/installer/space.nsh), [Preflight wiring](../../apps/desktop/installer/path.nsh), [customInit wiring](../../apps/desktop/scripts/installer.nsh), [logic regression](../../apps/desktop/scripts/installer-space-logic.mjs) | Run `pnpm run test:installer-space` and `node scripts/test-windows-installer.mjs --compile-only` from the apps/desktop directory on Windows x64 with a local fixed-drive (drive-letter) checkout; inside a real space, follow the manual checklist in the space.nsh header comment. |
 
 <a id="layout"></a>
 
@@ -98,6 +100,16 @@ This register captures the company customization principles confirmed through re
 
 - Incorporate upstream installer and migration fixes while preserving upgrades from released company versions, compatibility with legacy product identifiers, and existing user data and configuration.
 - Limit upgrade operations to the target installation; matching a legacy executable name must not affect other installations. When technical identifiers or data formats must change, define migration and recovery and verify both upgrades and fresh installations.
+
+<a id="secure-space"></a>
+
+## HAIER-010: secure-space install protection principles
+
+- Preserve the DataCloak secure-space install protection: fresh installs and updates inside the space are always checked against the managed drive, with no registered-path exemption; the install is refused outright when no managed drive can be identified or the query fails.
+- Without an explicit /D= and with the registered location off the managed drive, the default installation directory is rewritten to `X:\Programs\<product name>` on the managed drive; an explicit /D= wins, and a non-managed target refuses the install (silent installs exit with code 2, interactive installs are blocked with the prompt).
+- The space strings are fork-only inline bilingual texts outside the locale pipeline and must be edited together in both languages.
+- The protection (detection, default rewrite, blocking) must survive upstream merges; silently missing wiring disables it, so every merge must re-verify that the protection is still invoked.
+- The real-space detection chain (diskpath_setting.txt, the volume-label suffix, WMI fixed drives with an empty or zero Size) and the manual acceptance checklist live in the space.nsh header comment. Interaction with HAIER-009: updating a host-registered C:\ installation inside the space triggers this item's default rewrite and still requires HAIER-009's legacy-name compatibility and path-scoped process checks.
 
 <a id="maintenance"></a>
 

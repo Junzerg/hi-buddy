@@ -21,6 +21,7 @@ description: "上游同步时需要保留的公司行为、代码入口与验收
 - [HAIER-007：语言合并原则](#languages)
 - [HAIER-008：开发验证合并原则](#development)
 - [HAIER-009：升级兼容合并原则](#upgrade)
+- [HAIER-010：安全空间安装防护合并原则](#secure-space)
 - [维护方式](#maintenance)
 
 <a id="requirements"></a>
@@ -38,6 +39,7 @@ description: "上游同步时需要保留的公司行为、代码入口与验收
 | HAIER-007 | 仅发布英文和中文 UI。 | [语言范围定义](../../scripts/shipped-locales.ts) | 检查桌面、安装器和 Web 语言选择、新文案及元数据，不静默恢复不支持的语言。 |
 | HAIER-008 | 公司登录模拟器与本地 Web、Desktop 服务隔离。 | [模拟器](../haier-simulator/README.zh.md)、[Web 启动器](../../scripts/dev-web.ts) | 验证本地登录和并行启动，不混用服务或端口。 |
 | HAIER-009 | 旧版公司程序名称升级兼容，以及限定安装路径的进程检查。 | [安装器生命周期](../../apps/desktop/installer/lifecycle.nsh) | 在 Windows 验证覆盖旧公司版本升级、安装路径匹配和全新安装。 |
+| HAIER-010 | DataCloak 安全空间内安装防护：安装必须落在受管盘（含更新），识别失败宁可拒绝。 | [空间实现](../../apps/desktop/installer/space.nsh)、[Preflight 接线](../../apps/desktop/installer/path.nsh)、[customInit 接线](../../apps/desktop/scripts/installer.nsh)、[逻辑回归](../../apps/desktop/scripts/installer-space-logic.mjs) | 在 Windows x64 的 apps/desktop 目录运行 `pnpm run test:installer-space`（checkout 须在本地固定盘）和 `node scripts/test-windows-installer.mjs --compile-only` 编译门；真实空间内按 space.nsh 头注释的手工清单执行。 |
 
 <a id="layout"></a>
 
@@ -98,6 +100,16 @@ description: "上游同步时需要保留的公司行为、代码入口与验收
 
 - 吸收上游安装器与迁移修复时，保留从已发布公司版本升级的能力，兼容旧产品标识并保护已有用户数据和配置。
 - 升级操作限定于目标安装，不因旧程序名称匹配而影响其他安装。技术标识或数据格式必须变化时，明确迁移与恢复方式，并验证旧版升级和全新安装。
+
+<a id="secure-space"></a>
+
+## HAIER-010：安全空间安装防护合并原则
+
+- 保留 DataCloak 安全空间的安装防护：空间内全新安装与更新一律检查目标盘为受管盘，不存在“已登记路径豁免”；无法识别受管盘或查询失败时直接拒绝安装。
+- 无显式 /D= 且登记路径不在受管盘时，默认安装目录改写为受管盘下的 `X:\Programs\<产品名>`；显式 /D= 优先，指向非受管盘时拒绝安装（静默安装以退出码 2 退出，交互式安装被提示阻止）。
+- 空间文案为 fork 独有内联双语字符串，不经 locale 流水线校验，中英文须同步修改。
+- 空间防护（检测、默认改写、拦截）不得因上游合并丢失；接线静默缺失即防护失效，每次合并后须验证空间防护仍被调用。
+- 真实空间内的检测链路（diskpath_setting.txt、卷标后缀、WMI Size 为空或为 0 的固定盘）与手工验收清单以 space.nsh 头注释为准。与 HAIER-009 的交互：空间内更新宿主机登记的 C:\ 旧安装时，既触发本条的默认路径改写，仍须满足 HAIER-009 的旧程序名兼容与路径限定进程检查。
 
 <a id="maintenance"></a>
 

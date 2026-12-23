@@ -12,11 +12,11 @@
   en: 37448eac56c27958
   zh: 8c029e075407ea70
 /haier-customization-register/contents:
-  en: 5f00b9cb9374e5f7
-  zh: d2d9a70dc44ecb44
+  en: 1c47236d4cb39d55
+  zh: 686e8221e7b21e05
 /haier-customization-register/active-requirements:
-  en: 9384d54594389b1d
-  zh: 2d1ac0f680b93bcc
+  en: e3f99369bef98739
+  zh: 1e621259e2414cea
 /haier-customization-register/haier-002-layout-integration-principles:
   en: 60fa576f1d346d66
   zh: e68d47bbecfe0670
@@ -39,8 +39,11 @@
   en: 1eff2512a48f50bb
   zh: 5bd7617c87c34ed2
 /haier-customization-register/haier-009-upgrade-compatibility-integration-principles:
-  en: 2b6004b4c8f00159
-  zh: f97eddd1f5b602a8
+  en: 71807eb3bfb17935
+  zh: 37b26380dae76ac5
+/haier-customization-register/haier-010-secure-space-install-protection-principles:
+  en: 44ccc77ec1bc927e
+  zh: 8f551bb14c541ab9
 /haier-customization-register/maintenance:
   en: fba36414918bf0d4
   zh: f09b46c165aaf6f3

@@ -25,6 +25,11 @@ ManifestDPIAware true
   !ifndef BUILD_UNINSTALLER
     !include "${INSTALLER_SOURCE_DIR}\theme.nsh"
     !include "${INSTALLER_SOURCE_DIR}\pages.nsh"
+    ; Fork-only secure-space protection; the InstallerPath/InstallerError Vars
+    ; it reads come from path.nsh above, the GetDParameter macro and the
+    ; APP_FILENAME/INSTALL_REGISTRY_KEY defines come from the template, and
+    ; InstallerPreflight calls into it.
+    !include "${INSTALLER_SOURCE_DIR}\space.nsh"
     !include "${INSTALLER_SOURCE_DIR}\lifecycle.nsh"
     Function InstallerCheckAppRunning
       !insertmacro customCheckAppRunning
@@ -74,6 +79,10 @@ ManifestDPIAware true
   File "/oname=$PLUGINSDIR\brand-dark-2x.bmp" "${INSTALLER_BUILD_DIR}\brand-dark-2x.bmp"
   File "/oname=$PLUGINSDIR\window-frame.dll" "${INSTALLER_BUILD_DIR}\window-frame.dll"
   Call InstallerCheckAppRunning
+  ; Detect the secure space and its managed drive once; install-time checks reuse the cache.
+  Call InstallerResolveSecureSpace
+  ; Fresh installs inside the space default onto the managed drive.
+  Call InstallerSelectManagedDrive
   ${If} ${Silent}
     Call InstallerPreflight
     ${If} $InstallerError != ""
