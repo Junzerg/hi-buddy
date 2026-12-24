@@ -97,10 +97,9 @@
     "requiredTargets": [
       "win-x64"
     ],
-    "status": "pending",
+    "status": "published",
     "requireBothInstallationsVerified": false,
-    "cutoverVerified": true,
-    "note": "Cutover completed on the intranet server 2026-12-24. published stays false until intranet installation acceptance passes; then status and published flip together."
+    "cutoverVerified": true
   },
-  "published": false
+  "published": true
 }
