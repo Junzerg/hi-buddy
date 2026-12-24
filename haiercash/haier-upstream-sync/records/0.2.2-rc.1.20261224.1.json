@@ -6,7 +6,7 @@
   "notes": "Windows x64 unsigned package from dev/test for local installation verification. The source pins the HAIER-010 installer work: the installer now blocks installs onto captured drives inside the DataCloak secure space and the install-sibling default workspace is gated on the secure space. Hi-Buddy login and the connector market both use https://aidea-buddy-app.haierxj.com. The packaged company-gateway default is http://ploto-llm-gw.haierxj.com. The account plugin overwrites that address when the gateway-key response includes a baseURL, and keeps it when the field is absent. The desktop product name is AIdeaBuddy; the installer file name stays HiBuddy. Plugin archives are unchanged from 0.2.2-rc.1.20261216.1. Mac build deferred. Not for publication.",
   "targets": {
     "win-x64": {
-      "status": "pending",
+      "status": "building",
       "signing": "unsigned",
       "buildCommit": null,
       "buildDirty": null,
