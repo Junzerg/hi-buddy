@@ -3,7 +3,7 @@
   "sourceCommit": "6f320bc0aaed90ab9bb67b954cb0606eac4adba2",
   "sourceBranch": "dev/test",
   "status": "prepared",
-  "notes": "Windows x64 unsigned package from dev/test for local installation verification. The source pins the HAIER-010 installer work: the installer now blocks installs onto captured drives inside the DataCloak secure space and the install-sibling default workspace is gated on the secure space. Hi-Buddy login and the connector market both use https://aidea-buddy-app.haierxj.com. The packaged company-gateway default is http://ploto-llm-gw.haierxj.com. The account plugin overwrites that address when the gateway-key response includes a baseURL, and keeps it when the field is absent. The desktop product name is AIdeaBuddy; the installer file name stays HiBuddy. Plugin archives are unchanged from 0.2.2-rc.1.20261216.1. Mac build deferred. Not for publication.",
+  "notes": "Windows x64 unsigned package from dev/test. The source pins the HAIER-010 installer work: the installer now blocks installs onto captured drives inside the DataCloak secure space and the install-sibling default workspace is gated on the secure space. Hi-Buddy login and the connector market both use https://aidea-buddy-app.haierxj.com. The packaged company-gateway default is http://ploto-llm-gw.haierxj.com. The account plugin overwrites that address when the gateway-key response includes a baseURL, and keeps it when the field is absent. The desktop product name is AIdeaBuddy; the installer file name stays HiBuddy. Plugin archives are unchanged from 0.2.2-rc.1.20261216.1. Publication follows the windows-first mode of 0.2.2-rc.1.20261208.1: the Windows installer cuts over alone and Mac arm64 stays deferred, not part of this cutover.",
   "targets": {
     "win-x64": {
       "status": "verified",
@@ -93,13 +93,12 @@
     }
   },
   "publication": {
-    "mode": "together",
+    "mode": "windows-first",
     "requiredTargets": [
-      "win-x64",
-      "mac-arm64"
+      "win-x64"
     ],
     "status": "pending",
-    "requireBothInstallationsVerified": true,
+    "requireBothInstallationsVerified": false,
     "cutoverVerified": false
   },
   "published": false
