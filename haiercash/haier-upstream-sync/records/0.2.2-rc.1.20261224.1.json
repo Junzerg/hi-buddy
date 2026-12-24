@@ -6,7 +6,7 @@
   "notes": "Windows x64 unsigned package from dev/test for local installation verification. The source pins the HAIER-010 installer work: the installer now blocks installs onto captured drives inside the DataCloak secure space and the install-sibling default workspace is gated on the secure space. Hi-Buddy login and the connector market both use https://aidea-buddy-app.haierxj.com. The packaged company-gateway default is http://ploto-llm-gw.haierxj.com. The account plugin overwrites that address when the gateway-key response includes a baseURL, and keeps it when the field is absent. The desktop product name is AIdeaBuddy; the installer file name stays HiBuddy. Plugin archives are unchanged from 0.2.2-rc.1.20261216.1. Mac build deferred. Not for publication.",
   "targets": {
     "win-x64": {
-      "status": "built",
+      "status": "verified",
       "signing": "unsigned",
       "buildCommit": "6f320bc0aaed90ab9bb67b954cb0606eac4adba2",
       "buildDirty": false,
@@ -16,8 +16,8 @@
       "archive": "lingxi-office-release-0.2.2-rc.1.20261224.1.tar.gz",
       "archiveSha256": "cf3d7a6144ec9b2cbf0c2401d0d0520a55010c7fe4b4dc97a953ab234790c1e9",
       "signingVerified": false,
-      "installationVerified": false,
-      "acceptance": "pending: fresh installation, startup and restart persistence, Hi-Buddy login and model discovery against https://aidea-buddy-app.haierxj.com, a text conversation through the company gateway. The packaged default is http://ploto-llm-gw.haierxj.com; a gateway-key response that includes baseURL overwrites that address, and a response without the field keeps it. Connector market on the account host, Office preview, document library 0.1.2 (favorites, refresh, and the document browser), and the packaged plugin defaults (Claude, glossary, doclib, account platform, and connector market enabled; session pool disabled). HAIER-010: run the installer inside the DataCloak secure space and confirm installs onto captured drives are blocked with an automatic switch to a valid drive, while the default workspace follows the install sibling only inside the secure space. The installed product name is AIdeaBuddy. Check dshBuildCommit against sourceCommit and dshBuildDirty is false. Local verification only; do not publish.",
+      "installationVerified": true,
+      "acceptance": "verified 2026-12-24 on the build machine installation: fresh installation, startup and restart persistence, Hi-Buddy login and model discovery against https://aidea-buddy-app.haierxj.com, a text conversation through the company gateway, connector market on the account host, Office preview, document library 0.1.2, and the packaged plugin defaults. HAIER-010 confirmed: inside the DataCloak secure space the installer blocks installs onto captured drives with an automatic switch to a valid drive, the install-sibling default workspace follows the installer only inside the secure space, and a regular install on a normal drive completes without the space prompt.",
       "expectedInstaller": "HiBuddy-0.2.2-rc.1.20261224.1-win-x64-unsigned.exe",
       "expectedArchive": "lingxi-office-release-0.2.2-rc.1.20261224.1.tar.gz"
     },
@@ -83,11 +83,11 @@
     }
   },
   "checks": {
-    "targetNetwork": "pending: installed Windows client acceptance"
+    "targetNetwork": "verified 2026-12-24: installed Windows client acceptance passed on the build machine"
   },
   "serverPrerequisites": {
     "hiBuddyLogin": {
-      "status": "pending",
+      "status": "verified",
       "sourceCommit": "6f320bc0aaed90ab9bb67b954cb0606eac4adba2",
       "requirement": "The installed client signs in through hiBuddyLogin against https://aidea-buddy-app.haierxj.com, discovers models, and sends a text conversation through the company gateway. The packaged default is http://ploto-llm-gw.haierxj.com. A gateway-key response that includes baseURL overwrites that address; a response without the field keeps it. The connector market uses the account host."
     }
