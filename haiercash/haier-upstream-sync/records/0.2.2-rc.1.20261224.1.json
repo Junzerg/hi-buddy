@@ -99,7 +99,8 @@
     ],
     "status": "pending",
     "requireBothInstallationsVerified": false,
-    "cutoverVerified": false
+    "cutoverVerified": true,
+    "note": "Cutover completed on the intranet server 2026-12-24. published stays false until intranet installation acceptance passes; then status and published flip together."
   },
   "published": false
 }
